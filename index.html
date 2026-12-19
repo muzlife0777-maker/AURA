@@ -3,17 +3,16 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Aura — Dark Glass Oracle</title>
+  <title>Aura — Totem Stream</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
     :root {
       --bg: #020307;
-      --glass: rgba(14, 17, 32, 0.58);
-      --glass-hi: rgba(255, 255, 255, 0.11);
-      --border: rgba(255, 255, 255, 0.13);
-      --border-glow: rgba(94, 242, 255, 0.36);
+      --glass: rgba(14, 17, 32, 0.62);
+      --glass-hi: rgba(255, 255, 255, 0.12);
+      --border: rgba(255, 255, 255, 0.14);
       --text: #f3f6ff;
-      --muted: rgba(243, 246, 255, 0.54);
+      --muted: rgba(243, 246, 255, 0.56);
       --cyan: #5ef2ff;
       --violet: #9d4edd;
       --rose: #ff3b9a;
@@ -36,35 +35,16 @@
       overflow-x: hidden;
     }
 
-    /* Deep dark cosmic glass backdrop */
     .cosmos {
       position: fixed;
       inset: 0;
       z-index: 0;
       pointer-events: none;
       background:
-        radial-gradient(circle at 18% 12%, rgba(157, 78, 221, 0.24), transparent 45%),
-        radial-gradient(circle at 86% 22%, rgba(94, 242, 255, 0.16), transparent 42%),
+        radial-gradient(circle at 16% 12%, rgba(157, 78, 221, 0.24), transparent 45%),
+        radial-gradient(circle at 86% 22%, rgba(94, 242, 255, 0.18), transparent 42%),
         radial-gradient(circle at 50% 95%, rgba(255, 59, 154, 0.16), transparent 50%),
         #020307;
-    }
-    .stars {
-      position: fixed;
-      inset: 0;
-      z-index: 0;
-      pointer-events: none;
-      background-image:
-        radial-gradient(1px 1px at 12% 18%, rgba(255,255,255,0.7), transparent),
-        radial-gradient(1.5px 1.5px at 78% 14%, rgba(94,242,255,0.75), transparent),
-        radial-gradient(1px 1px at 34% 64%, rgba(255,255,255,0.5), transparent),
-        radial-gradient(1.5px 1.5px at 90% 72%, rgba(255,59,154,0.65), transparent),
-        radial-gradient(1px 1px at 56% 36%, rgba(255,255,255,0.45), transparent);
-      background-size: 360px 360px;
-      animation: twinkle 9s ease-in-out infinite alternate;
-    }
-    @keyframes twinkle {
-      0% { opacity: 0.45; }
-      100% { opacity: 0.9; }
     }
 
     .glass {
@@ -75,17 +55,16 @@
       box-shadow: inset 0 1px 0 rgba(255,255,255,0.16), 0 20px 44px rgba(0,0,0,0.62);
     }
 
-    /* Mobile-first container */
     .mobile-app {
       position: relative;
       z-index: 1;
       max-width: 480px;
       margin: 0 auto;
       padding: 16px 14px 176px;
-      animation: fadeUp 0.35s ease;
+      animation: fadeUp 0.3s ease;
     }
     @keyframes fadeUp {
-      from { opacity: 0; transform: translateY(10px); }
+      from { opacity: 0; transform: translateY(8px); }
       to { opacity: 1; transform: translateY(0); }
     }
 
@@ -117,60 +96,19 @@
       color: var(--text); font-size: 12px; font-weight: 600; cursor: pointer;
     }
 
-    /* Welcome Tarot Overlay */
-    .tarot-gate {
-      position: fixed; inset: 0; z-index: 90;
-      background:
-        radial-gradient(circle at 50% 20%, rgba(157, 78, 221, 0.34), transparent 52%),
-        radial-gradient(circle at 50% 85%, rgba(94, 242, 255, 0.2), transparent 50%),
-        rgba(2, 3, 8, 0.96);
-      backdrop-filter: blur(28px);
-      display: flex; flex-direction: column; justify-content: center;
-      padding: 24px 18px;
-      max-width: 520px; margin: 0 auto;
-      transition: opacity 0.4s ease, transform 0.4s ease;
-    }
-    .tarot-gate.hidden { opacity: 0; pointer-events: none; transform: scale(1.03); }
-    .tarot-cards {
-      display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px;
-      perspective: 1100px; margin: 22px 0;
-    }
-    .tarot-slot {
-      aspect-ratio: 2 / 3.2;
-      position: relative;
-      transform-style: preserve-3d;
-      transition: transform 0.95s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.4s ease;
+    .totem-banner {
+      border-radius: var(--r-lg); padding: 14px 16px; margin-bottom: 12px;
+      background: linear-gradient(120deg, rgba(94,242,255,0.14), rgba(157,78,221,0.22));
+      border: 1px solid rgba(94,242,255,0.34);
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
       cursor: pointer;
     }
-    .tarot-slot.spinning { transform: rotateY(1080deg) scale(1.06); }
-    .tarot-slot.flipped { transform: rotateY(180deg) scale(1.04); }
-    .tarot-slot.dimmed { opacity: 0.28; pointer-events: none; transform: scale(0.94); }
-    .tarot-face {
-      position: absolute; inset: 0; border-radius: 20px;
-      backface-visibility: hidden; -webkit-backface-visibility: hidden;
-      display: flex; flex-direction: column; align-items: center; justify-content: center;
-      padding: 10px; text-align: center;
-    }
-    .tarot-back {
-      background: linear-gradient(155deg, rgba(24,18,48,0.95), rgba(7,10,22,0.98));
-      border: 1px solid rgba(94,242,255,0.38);
-      box-shadow: 0 0 28px rgba(157,78,221,0.32), inset 0 0 24px rgba(94,242,255,0.12);
-    }
-    .tarot-front {
-      transform: rotateY(180deg);
-      background: linear-gradient(160deg, rgba(35,16,58,0.96), rgba(9,16,32,0.98));
-      border: 1px solid rgba(255,209,102,0.55);
-      box-shadow: 0 0 34px rgba(255,209,102,0.26);
+    .totem-glyph {
+      width: 46px; height: 46px; border-radius: 16px; flex: 0 0 auto;
+      display: grid; place-items: center; font-size: 24px;
+      background: rgba(5, 8, 20, 0.72); border: 1px solid rgba(255,255,255,0.18);
     }
 
-    /* Banner & Chips */
-    .announce {
-      border-radius: var(--r-lg); padding: 13px 15px; margin-bottom: 12px;
-      background: linear-gradient(120deg, rgba(157,78,221,0.22), rgba(94,242,255,0.12));
-      border: 1px solid rgba(157,78,221,0.38);
-      display: flex; align-items: center; justify-content: space-between; gap: 10px;
-      cursor: pointer;
-    }
     .chips {
       display: flex; gap: 7px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 12px;
       scrollbar-width: none;
@@ -211,7 +149,6 @@
     }
     .row-gap { display: flex; flex-wrap: wrap; gap: 8px; }
 
-    /* Track List */
     .list { display: flex; flex-direction: column; gap: 8px; }
     .track {
       display: flex; align-items: center; gap: 11px; padding: 10px 12px;
@@ -233,7 +170,6 @@
     .icon-btn { background: transparent; border: 0; color: var(--text); font-size: 18px; padding: 5px; cursor: pointer; }
     .icon-btn.liked { color: var(--rose); }
 
-    /* Search */
     .search {
       display: flex; align-items: center; gap: 10px; padding: 11px 14px;
       border-radius: var(--r-lg); margin-bottom: 12px;
@@ -242,27 +178,27 @@
       width: 100%; background: transparent; border: 0; outline: 0; color: var(--text); font-size: 15px;
     }
 
-    /* YouTube Music-style Starry Recap Slides */
-    .recap-stage {
-      border-radius: var(--r-xl); padding: 24px 20px; min-height: 330px;
-      display: flex; flex-direction: column; justify-content: space-between;
+    /* Totem Card */
+    .totem-card {
+      border-radius: var(--r-xl); padding: 24px 20px; text-align: center; margin-bottom: 14px;
       background:
-        radial-gradient(circle at 80% 18%, rgba(94,242,255,0.34), transparent 48%),
-        radial-gradient(circle at 18% 88%, rgba(255,59,154,0.32), transparent 50%),
-        linear-gradient(160deg, rgba(22,12,48,0.92), rgba(5,9,22,0.96));
-      border: 1px solid rgba(255,255,255,0.2);
-      animation: fadeUp 0.3s ease;
+        radial-gradient(circle at 50% 18%, rgba(94,242,255,0.26), transparent 52%),
+        radial-gradient(circle at 50% 92%, rgba(255,59,154,0.22), transparent 55%),
+        var(--glass);
     }
-    .recap-num {
-      font-size: 46px; font-weight: 900; letter-spacing: -0.04em; line-height: 1.05;
-      background: linear-gradient(90deg, var(--cyan), #fff, var(--rose));
-      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    .totem-ring {
+      width: 116px; height: 116px; border-radius: 36px; margin: 14px auto;
+      display: grid; place-items: center; font-size: 56px;
+      background: linear-gradient(145deg, rgba(94,242,255,0.18), rgba(157,78,221,0.28));
+      border: 1px solid rgba(255,255,255,0.26);
+      box-shadow: 0 0 40px rgba(94,242,255,0.22);
     }
-    .dots { display: flex; justify-content: center; gap: 6px; margin: 12px 0; }
-    .dots i { width: 7px; height: 7px; border-radius: 50%; background: rgba(255,255,255,0.24); display: block; }
-    .dots i.on { width: 20px; border-radius: 999px; background: var(--cyan); }
+    .trait-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 14px; }
+    .trait { padding: 10px 8px; border-radius: var(--r-md); background: rgba(255,255,255,0.04); border: 1px solid var(--border); }
+    .trait strong { display: block; font-size: 13px; color: var(--cyan); }
+    .trait span { font-size: 11px; color: var(--muted); }
 
-    /* Settings & Toggles */
+    /* Settings & EQ */
     .row-card {
       display: flex; align-items: center; justify-content: space-between; gap: 12px;
       padding: 13px 15px; border-radius: var(--r-md); margin-bottom: 8px;
@@ -277,30 +213,16 @@
     }
     .toggle.on { background: linear-gradient(90deg, var(--cyan), var(--violet)); border-color: transparent; }
     .toggle.on::after { transform: translateX(20px); }
-
     .eq-box { border-radius: var(--r-lg); padding: 14px; margin-top: 10px; }
     .eq-bands { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; text-align: center; margin-top: 10px; }
     .eq-bands input[type="range"] { width: 100%; accent-color: var(--cyan); }
 
-    /* Oracle Sphere Mini-Player Dock */
-    .oracle-dock {
+    /* Mini Player Dock */
+    .dock {
       position: fixed; left: 12px; right: 12px; bottom: 76px;
       max-width: 456px; margin: 0 auto;
-      border-radius: 26px; padding: 9px 12px; z-index: 30;
+      border-radius: 24px; padding: 9px 12px; z-index: 30;
       display: flex; align-items: center; gap: 11px;
-    }
-    .oracle-orb {
-      width: 48px; height: 48px; border-radius: 50%; flex: 0 0 auto;
-      background:
-        radial-gradient(circle at 30% 28%, rgba(255,255,255,0.85), rgba(94,242,255,0.45) 38%, rgba(157,78,221,0.75) 75%, rgba(10,7,24,0.98));
-      box-shadow: 0 0 24px rgba(94,242,255,0.42), inset 0 -6px 14px rgba(255,59,154,0.45);
-      display: grid; place-items: center; font-weight: 800; color: #050712;
-      animation: orbPulse 4s ease-in-out infinite;
-      cursor: pointer;
-    }
-    @keyframes orbPulse {
-      0%, 100% { transform: scale(1); }
-      50% { transform: scale(1.06); }
     }
     .seek { width: 100%; accent-color: var(--cyan); height: 4px; margin-top: 5px; cursor: pointer; }
 
@@ -316,53 +238,10 @@
       padding: 8px 2px; border-radius: 16px; font-size: 10px; font-weight: 600; cursor: pointer;
     }
     .nav button.active { color: var(--text); background: var(--glass-hi); }
-
-    /* Fullscreen Oracle Player */
-    .sheet {
-      position: fixed; inset: 0; z-index: 60;
-      background: radial-gradient(circle at 50% 24%, rgba(94,242,255,0.22), transparent 52%), rgba(3,4,10,0.96);
-      backdrop-filter: blur(36px);
-      display: none; flex-direction: column; justify-content: space-between;
-      padding: 22px 20px 34px; max-width: 480px; margin: 0 auto;
-    }
-    .sheet.open { display: flex; }
-    .big-sphere {
-      width: 236px; height: 236px; border-radius: 50%; margin: 14px auto;
-      background:
-        radial-gradient(circle at 30% 26%, rgba(255,255,255,0.88), rgba(94,242,255,0.45) 36%, rgba(157,78,221,0.78) 74%, rgba(6,5,18,0.98));
-      box-shadow: 0 0 60px rgba(94,242,255,0.34), inset 0 -16px 28px rgba(255,59,154,0.45);
-      display: flex; flex-direction: column; align-items: center; justify-content: center;
-      text-align: center; padding: 20px; color: #050712; font-weight: 800;
-    }
   </style>
 </head>
 <body>
   <div class="cosmos"></div>
-  <div class="stars"></div>
-
-  <!-- Welcome 2027 Tarot Gate (pick ONLY ONE of three) -->
-  <section class="tarot-gate" id="tarotGate">
-    <div class="eyebrow" style="text-align:center;">✦ Новогодний расклад · 2027</div>
-    <h2 style="text-align:center;margin:6px 0 4px;font-size:25px;">Выберите одну карту</h2>
-    <p class="sub" style="text-align:center;white-space:normal;" id="tarotHint">Карта провернётся и откроет вашу частоту на 2027 год с волшебным звуком.</p>
-
-    <div class="tarot-cards" id="tarotCards">
-      <div class="tarot-slot" onclick="pickTarot(0)">
-        <div class="tarot-face tarot-back"><div style="font-size:28px;">☽</div><div class="sub" style="margin-top:6px;">Карта I</div></div>
-        <div class="tarot-face tarot-front"><div style="font-size:24px;">✦</div><strong style="margin:6px 0 4px;font-size:13px;">Звезда Неона</strong><span style="font-size:11px;color:var(--muted);">Смелые коллаборации и ночной свет.</span></div>
-      </div>
-      <div class="tarot-slot" onclick="pickTarot(1)">
-        <div class="tarot-face tarot-back"><div style="font-size:28px;">✧</div><div class="sub" style="margin-top:6px;">Карта II</div></div>
-        <div class="tarot-face tarot-front"><div style="font-size:24px;">◈</div><strong style="margin:6px 0 4px;font-size:13px;">Хрустальный Поток</strong><span style="font-size:11px;color:var(--muted);">Ясность, фокус и чистый звук.</span></div>
-      </div>
-      <div class="tarot-slot" onclick="pickTarot(2)">
-        <div class="tarot-face tarot-back"><div style="font-size:28px;">❖</div><div class="sub" style="margin-top:6px;">Карта III</div></div>
-        <div class="tarot-face tarot-front"><div style="font-size:24px;">♡</div><strong style="margin:6px 0 4px;font-size:13px;">Бархатный Резонанс</strong><span style="font-size:11px;color:var(--muted);">Глубокие чувства и редкие находки.</span></div>
-      </div>
-    </div>
-
-    <button class="btn-neon" id="enterAuraBtn" style="display:none;" onclick="closeTarot()">Войти в Aura</button>
-  </section>
 
   <div class="mobile-app">
     <header>
@@ -370,19 +249,22 @@
         <div class="mark"><div>A</div></div>
         <div>
           <h1>Aura</h1>
-          <div class="sub" id="hdrSub">Dark Oracle Stream</div>
+          <div class="sub" id="hdrSub">Dark Glass Stream</div>
         </div>
       </div>
       <div class="hdr-btns">
-        <button class="icon-pill" onclick="setTab('recap')">✦ Итоги</button>
+        <button class="icon-pill" onclick="setTab('totem')">✦ Тотем</button>
         <button class="icon-pill" onclick="setTab('settings')">⚙</button>
       </div>
     </header>
 
-    <div class="announce" onclick="setTab('totem')">
-      <div>
-        <div class="eyebrow" style="color:var(--gold);">Анонс обновления</div>
-        <div style="font-size:13.5px;font-weight:700;">Тотемное животное вашей Ауры</div>
+    <div class="totem-banner" onclick="setTab('totem')">
+      <div style="display:flex;align-items:center;gap:11px;">
+        <div class="totem-glyph" id="bannerGlyph">🐺</div>
+        <div>
+          <div class="eyebrow" style="color:var(--gold);">Новинка года</div>
+          <div style="font-size:13.5px;font-weight:700;" id="bannerTitle">Тотем: Полярный волк</div>
+        </div>
       </div>
       <span class="sub">Открыть →</span>
     </div>
@@ -391,49 +273,23 @@
     <main id="view"></main>
   </div>
 
-  <!-- Oracle Sphere Mini Player -->
-  <div class="glass oracle-dock">
-    <div class="oracle-orb" id="dockOrb" onclick="openSheet()">✦</div>
-    <div class="meta" onclick="openSheet()" style="cursor:pointer;">
+  <div class="glass dock">
+    <div class="cover" id="dockCover" style="background:linear-gradient(135deg,var(--cyan),var(--violet),var(--rose))">♫</div>
+    <div class="meta">
       <div class="title" id="dockTitle">Запуск Ауры...</div>
-      <div class="artist" id="dockArtist">Шар предсказания</div>
-      <input type="range" class="seek" id="dockSeek" min="0" max="100" value="0" onclick="event.stopPropagation()" />
+      <div class="artist" id="dockArtist">Онлайн-стриминг</div>
+      <input type="range" class="seek" id="dockSeek" min="0" max="100" value="0" />
     </div>
     <button class="icon-btn" id="prevBtn">⏮</button>
     <button class="icon-btn" id="playBtn">▶</button>
     <button class="icon-btn" id="nextBtn">⏭</button>
   </div>
 
-  <!-- Fullscreen Oracle Sphere -->
-  <div class="sheet" id="sheet">
-    <div style="display:flex;justify-content:space-between;align-items:center;">
-      <button class="btn-ghost" style="padding:8px 13px;" onclick="closeSheet()">↓ Свернуть</button>
-      <span class="eyebrow">Шар предсказания</span>
-      <button class="icon-btn" id="sheetFav">♡</button>
-    </div>
-    <div class="big-sphere" id="bigSphere">
-      <div style="font-size:12px;opacity:.78;">АУРА ТРЕКА</div>
-      <div id="oracleQuote" style="font-size:15px;margin-top:8px;line-height:1.35;">Ночной импульс откроет нужную дверь.</div>
-    </div>
-    <div>
-      <div style="text-align:center;margin-bottom:10px;">
-        <div id="sheetTitle" style="font-size:21px;font-weight:800;">—</div>
-        <div id="sheetArtist" class="sub">—</div>
-      </div>
-      <input type="range" class="seek" id="sheetSeek" min="0" max="100" value="0" />
-      <div class="row-gap" style="justify-content:center;margin-top:16px;">
-        <button class="btn-ghost" onclick="skip(-15)">↺ 15с</button>
-        <button class="btn-neon" id="sheetPlay" onclick="togglePlay()">▶ Играть</button>
-        <button class="btn-ghost" onclick="skip(15)">15с ↻</button>
-      </div>
-    </div>
-  </div>
-
   <nav class="glass nav">
     <button class="active" data-tab="home">Аура</button>
     <button data-tab="search">Поиск</button>
     <button data-tab="mine">Мой плейлист</button>
-    <button data-tab="recap">Итоги</button>
+    <button data-tab="totem">Тотем</button>
     <button data-tab="account">Кабинет</button>
   </nav>
 
@@ -450,19 +306,19 @@
       try { const v = JSON.parse(localStorage.getItem(k) || "null"); return v ?? fb; } catch { return fb; }
     }
 
+    const TOTEMS = [
+      { id: "wolf", glyph: "🐺", name: "Полярный волк", element: "Лёд", peak: "Ночь", vibe: "Глубокий синт и фокус", aura: "week" },
+      { id: "lynx", glyph: "🐈‍⬛", name: "Неоновая рысь", element: "Неон", peak: "Сумерки", vibe: "Резкие биты и лирика", aura: "month" },
+      { id: "owl", glyph: "🦉", name: "Тёмный филин", element: "Эфир", peak: "Полночь", vibe: "Тёплый бас и романтика", aura: "love" },
+      { id: "moth", glyph: "🦋", name: "Хрустальный мотылёк", element: "Стекло", peak: "Рассвет", vibe: "Воздушные тексты и покой", aura: "lyrics" }
+    ];
+
     const AURAS = [
       { id: "all", label: "✨ Все" },
       { id: "month", label: "🔥 Топ месяца" },
       { id: "week", label: "⚡ Хит недели" },
       { id: "lyrics", label: "✍ Лирика" },
       { id: "love", label: "♡ О любви" }
-    ];
-
-    const ORACLE_LINES = [
-      "В 2027-м звук приведёт к неожиданному союзу.",
-      "Отпустите лишний шум — ответ уже звучит.",
-      "Этот трек — ваш ночной талисман.",
-      "Смелый шаг вечером изменит весь месяц."
     ];
 
     const SEED_TRACKS = [
@@ -479,13 +335,11 @@
       tab: "home",
       aura: "all",
       query: "",
-      recapSlide: 0,
+      totemIndex: Number(localStorage.getItem("aura_totem_idx") || 0),
       hideAI: localStorage.getItem("aura_hide_ai") === "true",
-      tarotPicked: localStorage.getItem("aura_tarot_2027") || "",
       eqGains: safeJSON("aura_eq", [4, 2, 0, 3, 5]),
       favorites: new Set((safeJSON("aura_favs", ["a1", "a4"]) || []).map(String)),
-      plays: Number(localStorage.getItem("aura_plays") || 68),
-      minutes: Number(localStorage.getItem("aura_mins") || 2490),
+      plays: Number(localStorage.getItem("aura_plays") || 0),
       idx: 0,
       playing: false,
       progress: 0,
@@ -494,9 +348,7 @@
     };
 
     const esc = v => String(v).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
-    const fmt = s => `${Math.floor((s||0)/60)}:${String(Math.floor((s||0)%60)).padStart(2,"0")}`;
 
-    // Web Audio: magic tarot chord + streaming EQ
     const audio = document.getElementById("audio");
     let ctx = null, filters = [], srcNode = null, osc = null, gain = null;
 
@@ -520,23 +372,6 @@
       return ctx;
     }
 
-    function playMagicChord() {
-      const c = ensureAudio();
-      if (!c) return;
-      [523.25, 659.25, 783.99, 1046.5].forEach((freq, i) => {
-        const o = c.createOscillator();
-        const g = c.createGain();
-        o.type = "sine";
-        o.frequency.setValueAtTime(freq, c.currentTime + i * 0.07);
-        g.gain.setValueAtTime(0.0001, c.currentTime + i * 0.07);
-        g.gain.exponentialRampToValueAtTime(0.05, c.currentTime + i * 0.07 + 0.08);
-        g.gain.exponentialRampToValueAtTime(0.0001, c.currentTime + i * 0.07 + 1.4);
-        o.connect(g); g.connect(c.destination);
-        o.start(c.currentTime + i * 0.07);
-        o.stop(c.currentTime + i * 0.07 + 1.45);
-      });
-    }
-
     function startSynth(freq) {
       stopSynth();
       const c = ensureAudio();
@@ -547,31 +382,11 @@
     }
     function stopSynth() { if (osc) { try { osc.stop(); osc.disconnect(); } catch {} osc = null; } }
 
-    function pickTarot(i) {
-      if (state.tarotPicked) return;
-      state.tarotPicked = String(i);
-      localStorage.setItem("aura_tarot_2027", state.tarotPicked);
-      playMagicChord();
-      tg?.HapticFeedback?.notificationOccurred?.("success");
-
-      const slots = [...document.querySelectorAll(".tarot-slot")];
-      slots.forEach((el, idx) => {
-        if (idx === i) {
-          el.classList.add("spinning");
-          setTimeout(() => { el.classList.remove("spinning"); el.classList.add("flipped"); }, 650);
-        } else el.classList.add("dimmed");
-      });
-      document.getElementById("tarotHint").textContent = "Карта 2027 года открыта. Нажмите «Войти в Aura».";
-      document.getElementById("enterAuraBtn").style.display = "block";
-    }
-    function closeTarot() { document.getElementById("tarotGate").classList.add("hidden"); }
-    if (state.tarotPicked) document.getElementById("tarotGate").classList.add("hidden");
-
     async function loadAudius() {
       try {
         const hRes = await fetch("https://api.audius.co");
         const host = (await hRes.json())?.data?.[0] || "https://discoveryprovider.audius.co";
-        const rRes = await fetch(`${host}/v1/tracks/trending?limit=24&app_name=AuraOracle`);
+        const rRes = await fetch(`${host}/v1/tracks/trending?limit=24&app_name=AuraTotem`);
         const data = (await rRes.json())?.data || [];
         if (!data.length) return;
         const pool = ["month", "week", "lyrics", "love"];
@@ -582,7 +397,7 @@
           aura: pool[i % pool.length],
           isAI: /ai|synth|bot|neural/i.test(`${t.title} ${t.genre}`),
           freq: 220 + (i % 5) * 30,
-          url: `${host}/v1/tracks/${t.id}/stream?app_name=AuraOracle`
+          url: `${host}/v1/tracks/${t.id}/stream?app_name=AuraTotem`
         }));
         render(); syncPlayer();
       } catch {}
@@ -600,13 +415,11 @@
       const i = TRACKS.findIndex(t => String(t.id) === String(id));
       if (i < 0) return;
       state.idx = i; state.playing = true; state.progress = 0; state.simTime = 0;
-      state.plays += 1; state.minutes += 3;
+      state.plays += 1;
       localStorage.setItem("aura_plays", state.plays);
-      localStorage.setItem("aura_mins", state.minutes);
       const t = TRACKS[i];
       if (t.url) { stopSynth(); audio.src = t.url; audio.play().catch(() => startSynth(t.freq)); }
       else { audio.pause(); startSynth(t.freq); }
-      document.getElementById("oracleQuote").textContent = ORACLE_LINES[i % ORACLE_LINES.length];
       syncPlayer(); render();
     }
 
@@ -617,17 +430,18 @@
       syncPlayer();
     }
 
-    function skip(d) {
-      if (audio.duration) { audio.currentTime = Math.max(0, Math.min(audio.duration, audio.currentTime + d)); }
-      else { state.simTime = Math.max(0, Math.min(state.simDur, state.simTime + d)); }
-    }
-
     function toggleFav(id, e) {
       e?.stopPropagation();
       const k = String(id);
       if (state.favorites.has(k)) state.favorites.delete(k); else state.favorites.add(k);
       localStorage.setItem("aura_favs", JSON.stringify([...state.favorites]));
-      syncPlayer(); render();
+      render();
+    }
+
+    function syncTotemBanner() {
+      const t = TOTEMS[state.totemIndex % TOTEMS.length];
+      document.getElementById("bannerGlyph").textContent = t.glyph;
+      document.getElementById("bannerTitle").textContent = `Тотем: ${t.name}`;
     }
 
     function syncPlayer() {
@@ -635,19 +449,28 @@
       document.getElementById("dockTitle").textContent = t.title;
       document.getElementById("dockArtist").textContent = `${t.artist} · ${state.playing ? "В эфире" : "Пауза"}`;
       document.getElementById("playBtn").textContent = state.playing ? "⏸" : "▶";
-      document.getElementById("sheetTitle").textContent = t.title;
-      document.getElementById("sheetArtist").textContent = t.artist;
-      document.getElementById("sheetPlay").textContent = state.playing ? "⏸ Пауза" : "▶ Играть";
-      document.getElementById("sheetFav").textContent = state.favorites.has(String(t.id)) ? "♥" : "♡";
     }
-
-    function openSheet() { document.getElementById("sheet").classList.add("open"); }
-    function closeSheet() { document.getElementById("sheet").classList.remove("open"); }
 
     function setTab(tab) {
       state.tab = tab;
       document.querySelectorAll(".nav button").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
       render();
+    }
+
+    function rollTotem() {
+      state.totemIndex = (state.totemIndex + 1) % TOTEMS.length;
+      localStorage.setItem("aura_totem_idx", String(state.totemIndex));
+      tg?.HapticFeedback?.impactOccurred?.("medium");
+      syncTotemBanner();
+      render();
+    }
+
+    function shareTotem() {
+      const t = TOTEMS[state.totemIndex % TOTEMS.length];
+      const msg = `Мой тотем в Aura: ${t.glyph} ${t.name} (${t.vibe}).`;
+      if (tg?.switchInlineQuery) tg.switchInlineQuery(msg, ["users", "groups"]);
+      else if (navigator.clipboard) { navigator.clipboard.writeText(msg).catch(() => {}); alert(msg); }
+      else alert(msg);
     }
 
     function rowHTML(t) {
@@ -665,21 +488,8 @@
       `;
     }
 
-    const RECAP_SLIDES = [
-      () => `<div class="eyebrow">✦ Aura Recap 2026 · 1/4</div><div class="recap-num">${state.minutes} мин</div><p class="sub" style="white-space:normal;">Столько времени вы провели внутри тёмной Ауры в этом году.</p>`,
-      () => `<div class="eyebrow">✦ Главный вайб · 2/4</div><div class="recap-num">Oracle</div><p class="sub" style="white-space:normal;">Ваша карта 2027 года уже выбрана — впереди глубокие релизы и точные совпадения.</p>`,
-      () => `<div class="eyebrow">✦ Избранное · 3/4</div><div class="recap-num">${state.favorites.size} треков</div><p class="sub" style="white-space:normal;">Самые честные сохранения за год, готовые к экспорту в сторис.</p>`,
-      () => `<div class="eyebrow">✦ Сторис · 4/4</div><h2 style="margin:6px 0;">Звёздная карточка готова</h2><p class="sub" style="white-space:normal;">Поделитесь итогами в Telegram или скопируйте текст для сторис.</p>`
-    ];
-
-    function shareStory() {
-      const text = `Мои Итоги года в Aura: ${state.minutes} мин стриминга, ${state.favorites.size} в избранном · Карта 2027 открыта.`;
-      if (tg?.switchInlineQuery) tg.switchInlineQuery(text, ["users", "groups"]);
-      else if (navigator.clipboard) { navigator.clipboard.writeText(text).catch(() => {}); alert("Текст для сторис скопирован:\n" + text); }
-      else alert(text);
-    }
-
     function render() {
+      syncTotemBanner();
       document.getElementById("auraChips").innerHTML = AURAS.map(a =>
         `<button class="chip ${state.aura === a.id ? "active" : ""}" onclick="state.aura='${a.id}';render()">${a.label}</button>`
       ).join("");
@@ -691,10 +501,10 @@
           <section class="glass hero">
             <div class="eyebrow">⚡ Стриминг Ауры</div>
             <h2>Тёмный эфир</h2>
-            <p>Нажмите на шар предсказания внизу, чтобы открыть полноэкранный оракул.</p>
+            <p>Живые треки, фильтры по настроению и ваш тотемный профиль.</p>
             <div class="row-gap">
-              <button class="btn-neon" onclick="playTrack('${list[0]?.id || "a1"}');openSheet()">✦ Запустить шар</button>
-              <button class="btn-ghost" onclick="setTab('mine')">Мой плейлист</button>
+              <button class="btn-neon" onclick="playTrack('${list[0]?.id || "a1"}')">▶ Слушать</button>
+              <button class="btn-ghost" onclick="setTab('totem')">✦ Мой тотем</button>
             </div>
           </section>
           <div class="sec-title">Поток Ауры <span>${list.length} треков</span></div>
@@ -708,38 +518,42 @@
           <div class="list">${list.map(rowHTML).join("") || `<p class="sub">Ничего не найдено</p>`}</div>
         `;
         const inp = document.getElementById("qInp");
-        inp.addEventListener("input", e => { state.query = e.target.value; render(); const n = document.getElementById("qInp"); n.focus(); n.setSelectionRange(n.value.length, n.value.length); });
+        inp.addEventListener("input", e => {
+          state.query = e.target.value; render();
+          const n = document.getElementById("qInp"); n.focus(); n.setSelectionRange(n.value.length, n.value.length);
+        });
       } else if (state.tab === "mine") {
         const favs = TRACKS.filter(t => state.favorites.has(String(t.id)) && (!state.hideAI || !t.isAI));
         v.innerHTML = `<div class="sec-title">Мой плейлист <span>${favs.length}</span></div><div class="list">${favs.map(rowHTML).join("") || `<p class="sub">Добавьте треки сердечком ♥</p>`}</div>`;
-      } else if (state.tab === "recap") {
-        v.innerHTML = `
-          <div class="recap-stage">${RECAP_SLIDES[state.recapSlide]()}</div>
-          <div class="dots">${RECAP_SLIDES.map((_, i) => `<i class="${i === state.recapSlide ? "on" : ""}"></i>`).join("")}</div>
-          <div class="row-gap">
-            <button class="btn-ghost" onclick="state.recapSlide=(state.recapSlide+3)%4;render()">← Назад</button>
-            <button class="btn-ghost" onclick="state.recapSlide=(state.recapSlide+1)%4;render()">Далее →</button>
-            <button class="btn-neon" style="flex:1;" onclick="shareStory()">Поделиться в сторис</button>
-          </div>
-        `;
       } else if (state.tab === "totem") {
+        const t = TOTEMS[state.totemIndex % TOTEMS.length];
         v.innerHTML = `
-          <section class="glass hero">
-            <div class="eyebrow" style="color:var(--gold);">Анонс обновления</div>
-            <h2>Тотемное животное</h2>
-            <p>Скоро в Aura: по вашей истории прослушиваний, выбранной карте Таро и эквалайзеру система определит тотем — Чёрный Ворон, Снежный Барс или Неоновый Мотылёк.</p>
-            <button class="btn-neon" onclick="setTab('home')">Вернуться к стримингу</button>
+          <section class="glass totem-card">
+            <div class="eyebrow" style="color:var(--gold);">Новинка года · Тотемное животное</div>
+            <div class="totem-ring">${t.glyph}</div>
+            <h2 style="margin:0;font-size:25px;">${esc(t.name)}</h2>
+            <p class="sub" style="white-space:normal;margin:6px 0 0;">${esc(t.vibe)}</p>
+            <div class="trait-grid">
+              <div class="trait"><strong>${esc(t.element)}</strong><span>Стихия</span></div>
+              <div class="trait"><strong>${esc(t.peak)}</strong><span>Пик звука</span></div>
+              <div class="trait"><strong>#${esc(t.aura)}</strong><span>Аура</span></div>
+            </div>
+            <div class="row-gap" style="justify-content:center;margin-top:16px;">
+              <button class="btn-neon" onclick="rollTotem()">Сменить тотем</button>
+              <button class="btn-ghost" onclick="shareTotem()">Поделиться</button>
+            </div>
           </section>
         `;
       } else if (state.tab === "account") {
         const name = tgUser?.first_name || "Гость Telegram";
+        const t = TOTEMS[state.totemIndex % TOTEMS.length];
         document.getElementById("hdrSub").textContent = name;
         v.innerHTML = `
           <section class="glass hero">
             <div class="eyebrow">Личный кабинет</div>
             <h2>${esc(name)}</h2>
-            <p>Запусков: ${state.plays} · Минут: ${state.minutes} · Карта 2027: ${state.tarotPicked ? "#" + (Number(state.tarotPicked) + 1) : "не выбрана"}</p>
-            <button class="btn-ghost" onclick="localStorage.removeItem('aura_tarot_2027');location.reload()">Перевыбрать карту Таро</button>
+            <p>Запусков: ${state.plays} · Избранное: ${state.favorites.size} · Тотем: ${t.glyph} ${esc(t.name)}</p>
+            <button class="btn-ghost" onclick="setTab('totem')">Открыть тотем</button>
           </section>
         `;
       } else if (state.tab === "settings") {
@@ -767,9 +581,11 @@
     document.getElementById("playBtn").onclick = togglePlay;
     document.getElementById("prevBtn").onclick = () => playTrack(TRACKS[(state.idx - 1 + TRACKS.length) % TRACKS.length].id);
     document.getElementById("nextBtn").onclick = () => playTrack(TRACKS[(state.idx + 1) % TRACKS.length].id);
-    document.getElementById("sheetFav").onclick = () => toggleFav((TRACKS[state.idx] || SEED_TRACKS[0]).id);
-    document.getElementById("dockSeek").oninput = e => { const p = Number(e.target.value); if (audio.duration) audio.currentTime = (p/100)*audio.duration; else state.simTime = (p/100)*state.simDur; };
-    document.getElementById("sheetSeek").oninput = e => { const p = Number(e.target.value); if (audio.duration) audio.currentTime = (p/100)*audio.duration; else state.simTime = (p/100)*state.simDur; };
+    document.getElementById("dockSeek").oninput = e => {
+      const p = Number(e.target.value);
+      if (audio.duration) audio.currentTime = (p / 100) * audio.duration;
+      else state.simTime = (p / 100) * state.simDur;
+    };
     audio.addEventListener("ended", () => playTrack(TRACKS[(state.idx + 1) % TRACKS.length].id));
 
     setInterval(() => {
@@ -777,7 +593,6 @@
       if (audio.duration) state.progress = (audio.currentTime / audio.duration) * 100;
       else { state.simTime = (state.simTime + 0.5) % state.simDur; state.progress = (state.simTime / state.simDur) * 100; }
       document.getElementById("dockSeek").value = state.progress;
-      document.getElementById("sheetSeek").value = state.progress;
     }, 500);
 
     syncPlayer();
