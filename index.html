@@ -29,10 +29,9 @@
       background: var(--bg);
       color: var(--text);
       overflow-x: hidden;
-      padding-bottom: 158px;
+      padding-bottom: 162px;
     }
 
-    /* Ambient neon blobs behind frosted glass */
     .ambient {
       position: fixed;
       inset: 0;
@@ -72,11 +71,13 @@
       align-items: center;
       justify-content: space-between;
       margin-bottom: 16px;
+      gap: 10px;
     }
     .brand {
       display: flex;
       align-items: center;
       gap: 10px;
+      min-width: 0;
     }
     .logo-ring {
       width: 38px; height: 38px;
@@ -84,6 +85,7 @@
       background: linear-gradient(135deg, var(--accent), var(--accent-2), var(--accent-3));
       padding: 2px;
       box-shadow: 0 0 22px rgba(56, 248, 255, 0.35);
+      flex: 0 0 auto;
     }
     .logo-ring > div {
       width: 100%; height: 100%;
@@ -93,7 +95,7 @@
       font-weight: 800; font-size: 16px; letter-spacing: -0.03em;
     }
     h1 { margin: 0; font-size: 21px; letter-spacing: -0.02em; }
-    .sub { font-size: 12px; color: var(--muted); }
+    .sub { font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
     .pill-status {
       padding: 7px 12px;
@@ -101,9 +103,10 @@
       font-size: 12px;
       color: var(--accent);
       border-color: rgba(56, 248, 255, 0.35);
+      white-space: nowrap;
+      flex: 0 0 auto;
     }
 
-    /* Aura selector */
     .aura-strip {
       display: flex;
       gap: 8px;
@@ -131,7 +134,6 @@
       box-shadow: 0 0 18px rgba(56, 248, 255, 0.25);
     }
 
-    /* Hero Daily Card */
     .hero {
       border-radius: var(--radius-lg);
       padding: 20px;
@@ -163,7 +165,6 @@
       box-shadow: 0 0 24px rgba(56, 248, 255, 0.35);
     }
 
-    /* Search */
     .search-box {
       display: flex;
       align-items: center;
@@ -182,7 +183,6 @@
     }
     .search-box input::placeholder { color: var(--muted); }
 
-    /* Track list */
     .track-list { display: flex; flex-direction: column; gap: 10px; }
     .track {
       display: flex;
@@ -205,32 +205,27 @@
     }
     .meta { flex: 1; min-width: 0; }
     .title { font-weight: 600; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .artist { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .artist { font-size: 12px; color: var(--muted); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .icon-btn {
       background: transparent; border: 0; color: var(--text);
       font-size: 19px; cursor: pointer; padding: 6px;
     }
     .icon-btn.liked { color: var(--accent-3); text-shadow: 0 0 12px rgba(255, 78, 205, 0.7); }
 
-    /* Wrapped cards */
     .wrapped-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 12px;
       margin-bottom: 14px;
     }
-    .stat-card {
-      border-radius: var(--radius-md);
-      padding: 16px;
-    }
+    .stat-card { border-radius: var(--radius-md); padding: 16px; }
     .stat-val {
-      font-size: 26px; font-weight: 800;
+      font-size: 24px; font-weight: 800;
       background: linear-gradient(90deg, var(--accent), var(--accent-3));
       -webkit-background-clip: text; -webkit-text-fill-color: transparent;
     }
     .stat-lbl { font-size: 12px; color: var(--muted); margin-top: 4px; }
 
-    /* Floating player dock */
     .player-dock {
       position: fixed;
       left: 12px; right: 12px; bottom: 76px;
@@ -251,7 +246,6 @@
       transition: width 0.25s linear;
     }
 
-    /* Bottom nav */
     .nav {
       position: fixed;
       left: 12px; right: 12px; bottom: 12px;
@@ -289,7 +283,7 @@
           <div class="sub" id="userGreeting">Neon Sound &amp; Mood Stream</div>
         </div>
       </div>
-      <div class="glass pill-status" id="auraBadge">● Cyber Dusk</div>
+      <div class="glass pill-status" id="auraBadge">● Все</div>
     </header>
 
     <div class="aura-strip" id="auraStrip"></div>
@@ -322,12 +316,14 @@
   <script>
     const tg = window.Telegram?.WebApp;
     if (tg) {
-      tg.ready();
-      tg.expand();
-      const u = tg.initDataUnsafe?.user;
-      if (u?.first_name) {
-        document.getElementById("userGreeting").textContent = `Привет, ${u.first_name} · Aura Stream`;
-      }
+      try {
+        tg.ready();
+        tg.expand();
+        const u = tg.initDataUnsafe?.user;
+        if (u?.first_name) {
+          document.getElementById("userGreeting").textContent = `Привет, ${u.first_name} · Aura Stream`;
+        }
+      } catch {}
     }
 
     const AURAS = [
@@ -338,18 +334,48 @@
     ];
 
     const FALLBACK_TRACKS = [
-      { id: 1, title: "Glass Horizon", artist: "Kairo Pulse", aura: "cyber", freq: 220, grad: "linear-gradient(135deg,#38f8ff,#6366f1)", url: "" },
-      { id: 2, title: "Neon Rain (Edit)", artist: "Mira & Void", aura: "velvet", freq: 196, grad: "linear-gradient(135deg,#ff4ecd,#7c3aed)", url: "" },
-      { id: 3, title: "Subzero Refraction", artist: "Nordic Synth", aura: "focus", freq: 261.6, grad: "linear-gradient(135deg,#22d3ee,#38f8ff)", url: "" },
-      { id: 4, title: "Afterglow 2026", artist: "Velvet Echo", aura: "cyber", freq: 293.6, grad: "linear-gradient(135deg,#a855f7,#ff4ecd)", url: "" },
-      { id: 5, title: "Lucid Drift", artist: "Sora Tape", aura: "focus", freq: 329.6, grad: "linear-gradient(135deg,#38f8ff,#10b981)", url: "" }
+      { id: "1", title: "Glass Horizon", artist: "Kairo Pulse", aura: "cyber", freq: 220, grad: "linear-gradient(135deg,#38f8ff,#6366f1)", url: "" },
+      { id: "2", title: "Neon Rain (Edit)", artist: "Mira & Void", aura: "velvet", freq: 196, grad: "linear-gradient(135deg,#ff4ecd,#7c3aed)", url: "" },
+      { id: "3", title: "Subzero Refraction", artist: "Nordic Synth", aura: "focus", freq: 261.6, grad: "linear-gradient(135deg,#22d3ee,#38f8ff)", url: "" },
+      { id: "4", title: "Afterglow 2026", artist: "Velvet Echo", aura: "cyber", freq: 293.6, grad: "linear-gradient(135deg,#a855f7,#ff4ecd)", url: "" },
+      { id: "5", title: "Lucid Drift", artist: "Sora Tape", aura: "focus", freq: 329.6, grad: "linear-gradient(135deg,#38f8ff,#10b981)", url: "" }
     ];
 
     let TRACKS = [...FALLBACK_TRACKS];
+    let catalogSource = "Demo Mix";
+
+    function loadSavedFavorites() {
+      try {
+        const raw = JSON.parse(localStorage.getItem("aura_favs") || '["1","4"]');
+        return new Set(Array.isArray(raw) ? raw.map(String) : ["1", "4"]);
+      } catch {
+        return new Set(["1", "4"]);
+      }
+    }
+
+    let state = {
+      tab: "home",
+      aura: "all",
+      query: "",
+      currentIndex: 0,
+      isPlaying: false,
+      progress: 0,
+      favorites: loadSavedFavorites()
+    };
+
+    function escapeHtml(value = "") {
+      return String(value)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
 
     async function getAudiusHost() {
       try {
         const res = await fetch("https://api.audius.co");
+        if (!res.ok) throw new Error("host");
         const json = await res.json();
         const hosts = json?.data || [];
         return hosts[0] || "https://discoveryprovider.audius.co";
@@ -359,7 +385,7 @@
     }
 
     function mapAuraByGenre(genre = "") {
-      const g = genre.toLowerCase();
+      const g = String(genre).toLowerCase();
       if (g.includes("ambient") || g.includes("chill") || g.includes("lo-fi")) return "focus";
       if (g.includes("r&b") || g.includes("trap") || g.includes("house")) return "velvet";
       return "cyber";
@@ -373,48 +399,45 @@
         : `${host}/v1/tracks/trending?limit=25&app_name=${appName}`;
 
       const res = await fetch(endpoint);
+      if (!res.ok) throw new Error("catalog");
       const json = await res.json();
       const list = Array.isArray(json?.data) ? json.data : [];
 
-      return list.map((t, i) => ({
-        id: t.id || `aud_${i}`,
-        title: t.title || "Untitled",
-        artist: t.user?.name || "Audius Artist",
-        aura: mapAuraByGenre(t.genre),
-        freq: 220 + (i % 5) * 32,
-        grad: "linear-gradient(135deg,#38f8ff,#b84dff,#ff4ecd)",
-        url: `${host}/v1/tracks/${t.id}/stream?app_name=${appName}`
-      }));
+      return list
+        .filter(t => t && t.id)
+        .map((t, i) => ({
+          id: String(t.id),
+          title: t.title || "Untitled",
+          artist: t.user?.name || "Audius Artist",
+          aura: mapAuraByGenre(t.genre),
+          freq: 220 + (i % 5) * 32,
+          grad: "linear-gradient(135deg,#38f8ff,#b84dff,#ff4ecd)",
+          url: `${host}/v1/tracks/${t.id}/stream?app_name=${appName}`
+        }));
     }
 
-    let state = {
-      tab: "home",
-      aura: "all",
-      query: "",
-      currentIndex: 0,
-      isPlaying: false,
-      progress: 0,
-      favorites: new Set(JSON.parse(localStorage.getItem("aura_favs") || "[1,4]"))
-    };
-
-    // Web Audio fallback so streaming works offline/in demo without external MP3s
     let audioCtx, osc, gain;
     function startSynth(freq) {
       stopSynth();
       const Ctx = window.AudioContext || window.webkitAudioContext;
       if (!Ctx) return;
-      audioCtx = audioCtx || new Ctx();
-      osc = audioCtx.createOscillator();
-      gain = audioCtx.createGain();
-      osc.type = "sine";
-      osc.frequency.value = freq;
-      gain.gain.value = 0.03;
-      osc.connect(gain);
-      gain.connect(audioCtx.destination);
-      osc.start();
+      try {
+        audioCtx = audioCtx || new Ctx();
+        osc = audioCtx.createOscillator();
+        gain = audioCtx.createGain();
+        osc.type = "sine";
+        osc.frequency.value = freq;
+        gain.gain.value = 0.03;
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+      } catch {}
     }
     function stopSynth() {
-      if (osc) { try { osc.stop(); osc.disconnect(); } catch {} osc = null; }
+      if (osc) {
+        try { osc.stop(); osc.disconnect(); } catch {}
+        osc = null;
+      }
     }
 
     const audio = document.getElementById("audio");
@@ -425,22 +448,25 @@
       document.getElementById("blob1").style.background = a.c1;
       document.getElementById("blob2").style.background = a.c2;
       document.getElementById("blob3").style.background = a.c3;
-      document.getElementById("auraBadge").textContent = `● ${a.label.replace(/^.\s*/, "")}`;
-      renderAuraStrip();
-      renderView();
+      document.getElementById("auraBadge").textContent = `● ${a.label.replace(/^[^\s]+\s*/, "")}`;
+      safeRender();
     }
 
     function toggleFav(id, e) {
       e?.stopPropagation();
-      if (state.favorites.has(id)) state.favorites.delete(id);
-      else state.favorites.add(id);
-      localStorage.setItem("aura_favs", JSON.stringify([...state.favorites]));
-      tg?.HapticFeedback?.impactOccurred("light");
-      renderView();
+      const key = String(id);
+      if (state.favorites.has(key)) state.favorites.delete(key);
+      else state.favorites.add(key);
+      try {
+        localStorage.setItem("aura_favs", JSON.stringify([...state.favorites]));
+      } catch {}
+      tg?.HapticFeedback?.impactOccurred?.("light");
+      safeRender();
     }
 
     function playTrack(index) {
-      state.currentIndex = (index + TRACKS.length) % TRACKS.length;
+      if (!TRACKS.length) return;
+      state.currentIndex = ((index % TRACKS.length) + TRACKS.length) % TRACKS.length;
       const t = TRACKS[state.currentIndex];
       state.isPlaying = true;
       state.progress = 0;
@@ -453,13 +479,13 @@
         audio.pause();
         startSynth(t.freq || 220);
       }
-      tg?.HapticFeedback?.selectionChanged();
+      tg?.HapticFeedback?.selectionChanged?.();
       updatePlayer();
-      renderView();
+      safeRender();
     }
 
     function togglePlay() {
-      const t = TRACKS[state.currentIndex];
+      const t = TRACKS[state.currentIndex] || FALLBACK_TRACKS[0];
       if (state.isPlaying) {
         state.isPlaying = false;
         audio.pause();
@@ -475,7 +501,7 @@
     function updatePlayer() {
       const t = TRACKS[state.currentIndex] || FALLBACK_TRACKS[0];
       document.getElementById("playerTitle").textContent = t.title;
-      document.getElementById("playerArtist").textContent = `${t.artist} · ${state.isPlaying ? "Стриминг" : "Пауза"}`;
+      document.getElementById("playerArtist").textContent = `${t.artist} · ${state.isPlaying ? "Стриминг" : catalogSource}`;
       document.getElementById("playerCover").style.background = t.grad;
       document.getElementById("playBtn").textContent = state.isPlaying ? "⏸" : "▶";
     }
@@ -488,72 +514,91 @@
     }
 
     function trackRowHTML(t) {
-      const idx = TRACKS.findIndex(x => x.id === t.id);
+      const idx = TRACKS.findIndex(x => String(x.id) === String(t.id));
       const isPlaying = state.isPlaying && state.currentIndex === idx;
-      const isLiked = state.favorites.has(t.id);
+      const isLiked = state.favorites.has(String(t.id));
       return `
-        <div class="glass track ${isPlaying ? "playing" : ""}" onclick="playTrack(${idx})">
+        <div class="glass track ${isPlaying ? "playing" : ""}" onclick="playTrack(${Math.max(idx, 0)})">
           <div class="cover" style="background:${t.grad}">${isPlaying ? "♫" : "▶"}</div>
           <div class="meta">
-            <div class="title">${t.title}</div>
-            <div class="artist">${t.artist} · #${t.aura}</div>
+            <div class="title">${escapeHtml(t.title)}</div>
+            <div class="artist">${escapeHtml(t.artist)} · #${escapeHtml(t.aura)}</div>
           </div>
-          <button class="icon-btn ${isLiked ? "liked" : ""}" onclick="toggleFav('${t.id}', event)">♥</button>
+          <button class="icon-btn ${isLiked ? "liked" : ""}" onclick="toggleFav('${escapeHtml(t.id)}', event)">♥</button>
         </div>
       `;
     }
 
     let searchTimer = null;
+    let isSearching = false;
+
     function renderView() {
       const view = document.getElementById("view");
-      const filteredByAura = state.aura === "all" ? TRACKS : TRACKS.filter(t => t.aura === state.aura);
+      const filteredByAura = state.aura === "all"
+        ? TRACKS
+        : TRACKS.filter(t => t.aura === state.aura);
 
       if (state.tab === "home") {
+        const list = filteredByAura.length ? filteredByAura : TRACKS;
         view.innerHTML = `
           <section class="glass hero">
-            <div class="hero-tag">⚡ Плейлист дня</div>
+            <div class="hero-tag">⚡ Плейлист дня · ${escapeHtml(catalogSource)}</div>
             <h2>Aura Daily Mix</h2>
             <p>Свежий поток треков, подобранный под ваш текущий неон-профиль и историю стриминга.</p>
             <button class="btn-neon" onclick="playTrack(0)">Запустить плейлист дня</button>
           </section>
-          <div class="track-list">${filteredByAura.map(trackRowHTML).join("")}</div>
+          <div class="track-list">${list.map(trackRowHTML).join("")}</div>
         `;
       } else if (state.tab === "search") {
         const q = state.query.trim().toLowerCase();
         const matches = filteredByAura.filter(t =>
-          !q || t.title.toLowerCase().includes(q) || t.artist.toLowerCase().includes(q) || t.aura.includes(q)
+          !q ||
+          t.title.toLowerCase().includes(q) ||
+          t.artist.toLowerCase().includes(q) ||
+          t.aura.toLowerCase().includes(q)
         );
         view.innerHTML = `
           <div class="glass search-box">
             <span>🔍</span>
-            <input id="searchInput" value="${state.query}" placeholder="Трек, артист или аура..." />
+            <input id="searchInput" value="${escapeHtml(state.query)}" placeholder="Трек, артист или аура..." />
           </div>
+          ${isSearching ? `<p class="sub" style="margin:0 0 10px;">Поиск в каталоге Audius...</p>` : ""}
           <div class="track-list">${matches.map(trackRowHTML).join("") || `<p class="sub">Ничего не найдено</p>`}</div>
         `;
+
         const input = document.getElementById("searchInput");
         input.addEventListener("input", e => {
           state.query = e.target.value;
-          renderView();
+          safeRender();
           const nextInput = document.getElementById("searchInput");
-          nextInput.focus();
-          nextInput.setSelectionRange(nextInput.value.length, nextInput.value.length);
+          if (nextInput) {
+            nextInput.focus();
+            nextInput.setSelectionRange(nextInput.value.length, nextInput.value.length);
+          }
 
           clearTimeout(searchTimer);
           const term = state.query.trim();
+          if (!term) return;
+
           searchTimer = setTimeout(async () => {
-            if (!term) return;
+            isSearching = true;
+            safeRender();
             try {
               const found = await loadAudiusCatalog(term);
               if (found.length && state.query.trim() === term) {
                 TRACKS = found;
+                catalogSource = "Audius Search";
                 state.currentIndex = 0;
-                renderView();
+                updatePlayer();
               }
-            } catch {}
-          }, 350);
+            } catch {} finally {
+              isSearching = false;
+              safeRender();
+            }
+          }, 400);
         });
       } else if (state.tab === "favorites") {
-        const favs = TRACKS.filter(t => state.favorites.has(t.id));
+        const favs = TRACKS.filter(t => state.favorites.has(String(t.id)));
         view.innerHTML = `
           <h2 style="margin:0 0 12px;font-size:18px;">Избранное (${favs.length})</h2>
           <div class="track-list">${favs.map(trackRowHTML).join("") || `<p class="sub">Пока пусто — нажмите ♥ на любом треке.</p>`}</div>
@@ -576,13 +621,25 @@
       }
     }
 
+    function safeRender() {
+      try {
+        renderAuraStrip();
+        renderView();
+      } catch (err) {
+        document.getElementById("view").innerHTML =
+          `<div class="glass hero"><div class="hero-tag">Ошибка рендера</div><p>${escapeHtml(err?.message || "Unknown error")}</p></div>`;
+      }
+    }
+
     function shareWrapped() {
       const msg = `Мои Итоги года в Aura: 18 420 мин стриминга, главная аура — Cyber Dusk, артист #1 — Kairo Pulse.`;
       if (tg?.switchInlineQuery) {
         tg.switchInlineQuery(msg, ["users", "groups"]);
-      } else {
-        navigator.clipboard?.writeText(msg);
+      } else if (navigator.clipboard?.writeText) {
+        navigator.clipboard.writeText(msg).catch(() => {});
         alert("Карточка итогов скопирована:\n" + msg);
+      } else {
+        alert(msg);
       }
     }
 
@@ -591,7 +648,7 @@
         document.querySelectorAll(".nav button").forEach(b => b.classList.remove("active"));
         btn.classList.add("active");
         state.tab = btn.dataset.tab;
-        renderView();
+        safeRender();
       });
     });
 
@@ -605,3 +662,32 @@
         stopSynth();
       }
     });
+
+    setInterval(() => {
+      if (!state.isPlaying) return;
+      if (audio.duration && !Number.isNaN(audio.duration)) {
+        state.progress = (audio.currentTime / audio.duration) * 100;
+      } else {
+        state.progress = (state.progress + 1.2) % 100;
+      }
+      document.getElementById("progressBar").style.width = `${state.progress}%`;
+    }, 500);
+
+    setAura("all");
+    updatePlayer();
+    safeRender();
+
+    loadAudiusCatalog()
+      .then(list => {
+        if (Array.isArray(list) && list.length) {
+          TRACKS = list;
+          catalogSource = "Audius Live";
+          state.currentIndex = 0;
+          updatePlayer();
+          safeRender();
+        }
+      })
+      .catch(() => {});
+  </script>
+</body>
+</html>
