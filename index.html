@@ -337,58 +337,56 @@
       { id: "velvet", label: "💜 Velvet Night", c1: "#c026d3", c2: "#7c3aed", c3: "#f43f5e" }
     ];
 
-    const TRACKS = [
+    const FALLBACK_TRACKS = [
       { id: 1, title: "Glass Horizon", artist: "Kairo Pulse", aura: "cyber", freq: 220, grad: "linear-gradient(135deg,#38f8ff,#6366f1)", url: "" },
       { id: 2, title: "Neon Rain (Edit)", artist: "Mira & Void", aura: "velvet", freq: 196, grad: "linear-gradient(135deg,#ff4ecd,#7c3aed)", url: "" },
       { id: 3, title: "Subzero Refraction", artist: "Nordic Synth", aura: "focus", freq: 261.6, grad: "linear-gradient(135deg,#22d3ee,#38f8ff)", url: "" },
       { id: 4, title: "Afterglow 2026", artist: "Velvet Echo", aura: "cyber", freq: 293.6, grad: "linear-gradient(135deg,#a855f7,#ff4ecd)", url: "" },
       { id: 5, title: "Lucid Drift", artist: "Sora Tape", aura: "focus", freq: 329.6, grad: "linear-gradient(135deg,#38f8ff,#10b981)", url: "" }
     ];
-let TRACKS = [
-  { id: 1, title: "Загрузка...", artist: "Aura Stream", aura: "cyber", freq: 220, grad: "linear-gradient(135deg,#38f8ff,#6366f1)", url: "" }
-];
 
-// <--- СЮДА вставляете весь скопированный блок:
-async function getAudiusHost() {
-  try {
-    const res = await fetch("https://api.audius.co");
-    const json = await res.json();
-    const hosts = json?.data || [];
-    return hosts[0] || "https://discoveryprovider.audius.co";
-  } catch {
-    return "https://discoveryprovider.audius.co";
-  }
-}
+    let TRACKS = [...FALLBACK_TRACKS];
 
-function mapAuraByGenre(genre = "") {
-  const g = genre.toLowerCase();
-  if (g.includes("ambient") || g.includes("chill") || g.includes("lo-fi")) return "focus";
-  if (g.includes("r&b") || g.includes("trap") || g.includes("house")) return "velvet";
-  return "cyber";
-}
+    async function getAudiusHost() {
+      try {
+        const res = await fetch("https://api.audius.co");
+        const json = await res.json();
+        const hosts = json?.data || [];
+        return hosts[0] || "https://discoveryprovider.audius.co";
+      } catch {
+        return "https://discoveryprovider.audius.co";
+      }
+    }
 
-async function loadAudiusCatalog(query = "") {
-  const host = await getAudiusHost();
-  const appName = "AuraMiniApp";
-  const endpoint = query
-    ? `${host}/v1/tracks/search?query=${encodeURIComponent(query)}&app_name=${appName}`
-    : `${host}/v1/tracks/trending?limit=25&app_name=${appName}`;
+    function mapAuraByGenre(genre = "") {
+      const g = genre.toLowerCase();
+      if (g.includes("ambient") || g.includes("chill") || g.includes("lo-fi")) return "focus";
+      if (g.includes("r&b") || g.includes("trap") || g.includes("house")) return "velvet";
+      return "cyber";
+    }
 
-  const res = await fetch(endpoint);
-  const json = await res.json();
-  const list = Array.isArray(json?.data) ? json.data : [];
+    async function loadAudiusCatalog(query = "") {
+      const host = await getAudiusHost();
+      const appName = "AuraMiniApp";
+      const endpoint = query
+        ? `${host}/v1/tracks/search?query=${encodeURIComponent(query)}&app_name=${appName}`
+        : `${host}/v1/tracks/trending?limit=25&app_name=${appName}`;
 
-  return list.map((t, i) => ({
-    id: t.id || `aud_${i}`,
-    title: t.title || "Untitled",
-    artist: t.user?.name || "Audius Artist",
-    aura: mapAuraByGenre(t.genre),
-    grad: "linear-gradient(135deg,#38f8ff,#b84dff,#ff4ecd)",
-    url: `${host}/v1/tracks/${t.id}/stream?app_name=${appName}`
-  }));
-}
+      const res = await fetch(endpoint);
+      const json = await res.json();
+      const list = Array.isArray(json?.data) ? json.data : [];
 
-let state = {
+      return list.map((t, i) => ({
+        id: t.id || `aud_${i}`,
+        title: t.title || "Untitled",
+        artist: t.user?.name || "Audius Artist",
+        aura: mapAuraByGenre(t.genre),
+        freq: 220 + (i % 5) * 32,
+        grad: "linear-gradient(135deg,#38f8ff,#b84dff,#ff4ecd)",
+        url: `${host}/v1/tracks/${t.id}/stream?app_name=${appName}`
+      }));
+    }
+
     let state = {
       tab: "home",
       aura: "all",
@@ -450,10 +448,10 @@ let state = {
       if (t.url) {
         stopSynth();
         audio.src = t.url;
-        audio.play().catch(() => {});
+        audio.play().catch(() => startSynth(t.freq || 220));
       } else {
         audio.pause();
-        startSynth(t.freq);
+        startSynth(t.freq || 220);
       }
       tg?.HapticFeedback?.selectionChanged();
       updatePlayer();
@@ -468,14 +466,14 @@ let state = {
         stopSynth();
       } else {
         state.isPlaying = true;
-        if (t.url) audio.play().catch(() => {});
-        else startSynth(t.freq);
+        if (t.url) audio.play().catch(() => startSynth(t.freq || 220));
+        else startSynth(t.freq || 220);
       }
       updatePlayer();
     }
 
     function updatePlayer() {
-      const t = TRACKS[state.currentIndex];
+      const t = TRACKS[state.currentIndex] || FALLBACK_TRACKS[0];
       document.getElementById("playerTitle").textContent = t.title;
       document.getElementById("playerArtist").textContent = `${t.artist} · ${state.isPlaying ? "Стриминг" : "Пауза"}`;
       document.getElementById("playerCover").style.background = t.grad;
@@ -500,11 +498,12 @@ let state = {
             <div class="title">${t.title}</div>
             <div class="artist">${t.artist} · #${t.aura}</div>
           </div>
-          <button class="icon-btn ${isLiked ? "liked" : ""}" onclick="toggleFav(${t.id}, event)">♥</button>
+          <button class="icon-btn ${isLiked ? "liked" : ""}" onclick="toggleFav('${t.id}', event)">♥</button>
         </div>
       `;
     }
 
+    let searchTimer = null;
     function renderView() {
       const view = document.getElementById("view");
       const filteredByAura = state.aura === "all" ? TRACKS : TRACKS.filter(t => t.aura === state.aura);
@@ -538,6 +537,20 @@ let state = {
           const nextInput = document.getElementById("searchInput");
           nextInput.focus();
           nextInput.setSelectionRange(nextInput.value.length, nextInput.value.length);
+
+          clearTimeout(searchTimer);
+          const term = state.query.trim();
+          searchTimer = setTimeout(async () => {
+            if (!term) return;
+            try {
+              const found = await loadAudiusCatalog(term);
+              if (found.length && state.query.trim() === term) {
+                TRACKS = found;
+                state.currentIndex = 0;
+                renderView();
+              }
+            } catch {}
+          }, 350);
         });
       } else if (state.tab === "favorites") {
         const favs = TRACKS.filter(t => state.favorites.has(t.id));
@@ -586,14 +599,9 @@ let state = {
     document.getElementById("prevBtn").onclick = () => playTrack(state.currentIndex - 1);
     document.getElementById("nextBtn").onclick = () => playTrack(state.currentIndex + 1);
 
-    setInterval(() => {
-      if (!state.isPlaying) return;
-      state.progress = (state.progress + 1.2) % 100;
-      document.getElementById("progressBar").style.width = `${state.progress}%`;
-    }, 500);
-
-    setAura("all");
-    updatePlayer();
-  </script>
-</body>
-</html>
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden && state.isPlaying) {
+        audio.pause();
+        stopSynth();
+      }
+    });
