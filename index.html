@@ -344,7 +344,51 @@
       { id: 4, title: "Afterglow 2026", artist: "Velvet Echo", aura: "cyber", freq: 293.6, grad: "linear-gradient(135deg,#a855f7,#ff4ecd)", url: "" },
       { id: 5, title: "Lucid Drift", artist: "Sora Tape", aura: "focus", freq: 329.6, grad: "linear-gradient(135deg,#38f8ff,#10b981)", url: "" }
     ];
+let TRACKS = [
+  { id: 1, title: "Загрузка...", artist: "Aura Stream", aura: "cyber", freq: 220, grad: "linear-gradient(135deg,#38f8ff,#6366f1)", url: "" }
+];
 
+// <--- СЮДА вставляете весь скопированный блок:
+async function getAudiusHost() {
+  try {
+    const res = await fetch("https://api.audius.co");
+    const json = await res.json();
+    const hosts = json?.data || [];
+    return hosts[0] || "https://discoveryprovider.audius.co";
+  } catch {
+    return "https://discoveryprovider.audius.co";
+  }
+}
+
+function mapAuraByGenre(genre = "") {
+  const g = genre.toLowerCase();
+  if (g.includes("ambient") || g.includes("chill") || g.includes("lo-fi")) return "focus";
+  if (g.includes("r&b") || g.includes("trap") || g.includes("house")) return "velvet";
+  return "cyber";
+}
+
+async function loadAudiusCatalog(query = "") {
+  const host = await getAudiusHost();
+  const appName = "AuraMiniApp";
+  const endpoint = query
+    ? `${host}/v1/tracks/search?query=${encodeURIComponent(query)}&app_name=${appName}`
+    : `${host}/v1/tracks/trending?limit=25&app_name=${appName}`;
+
+  const res = await fetch(endpoint);
+  const json = await res.json();
+  const list = Array.isArray(json?.data) ? json.data : [];
+
+  return list.map((t, i) => ({
+    id: t.id || `aud_${i}`,
+    title: t.title || "Untitled",
+    artist: t.user?.name || "Audius Artist",
+    aura: mapAuraByGenre(t.genre),
+    grad: "linear-gradient(135deg,#38f8ff,#b84dff,#ff4ecd)",
+    url: `${host}/v1/tracks/${t.id}/stream?app_name=${appName}`
+  }));
+}
+
+let state = {
     let state = {
       tab: "home",
       aura: "all",
