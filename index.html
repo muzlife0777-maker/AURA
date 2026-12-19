@@ -3,22 +3,22 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Aura — Dark Liquid Stream</title>
+  <title>Aura — Dark Liquid Music</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
     :root {
       --bg: #020307;
-      --glass: rgba(14, 17, 30, 0.56);
-      --glass-hi: rgba(255, 255, 255, 0.08);
-      --border: rgba(255, 255, 255, 0.11);
-      --border-glow: rgba(168, 85, 247, 0.42);
-      --text: #f3f5ff;
-      --muted: rgba(243, 245, 255, 0.52);
-      --c-cyan: #22d3ee;
-      --c-violet: #9333ea;
-      --c-rose: #e11d48;
-      --c-gold: #fbbf24;
-      --blur: blur(34px) saturate(175%);
+      --glass: rgba(14, 17, 30, 0.62);
+      --glass-hi: rgba(255, 255, 255, 0.11);
+      --border: rgba(255, 255, 255, 0.12);
+      --border-hi: rgba(255, 255, 255, 0.24);
+      --text: #f3f6ff;
+      --muted: rgba(243, 246, 255, 0.54);
+      --neon-a: #00f0ff;
+      --neon-b: #9d4edd;
+      --neon-c: #ff2a85;
+      --gold: #ffd166;
+      --blur: blur(34px) saturate(185%);
     }
 
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -29,49 +29,41 @@
       min-height: 100dvh;
       background: var(--bg);
       color: var(--text);
-      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", system-ui, sans-serif;
       overflow-x: hidden;
     }
 
-    /* Ultra-dark liquid neon mesh */
-    .mesh {
+    .bg-void {
       position: fixed;
       inset: 0;
       z-index: 0;
       pointer-events: none;
       background:
-        radial-gradient(circle at 14% 8%, rgba(147, 51, 234, 0.24), transparent 45%),
-        radial-gradient(circle at 88% 22%, rgba(34, 211, 238, 0.14), transparent 42%),
-        radial-gradient(circle at 50% 95%, rgba(225, 29, 72, 0.18), transparent 50%),
+        radial-gradient(circle at 15% 8%, rgba(157, 78, 221, 0.22), transparent 45%),
+        radial-gradient(circle at 86% 18%, rgba(0, 240, 255, 0.16), transparent 42%),
+        radial-gradient(circle at 50% 95%, rgba(255, 42, 133, 0.16), transparent 48%),
         #020307;
     }
-    .aura-orb {
+    .blob {
       position: absolute;
       border-radius: 50%;
       filter: blur(95px);
-      opacity: 0.36;
+      opacity: 0.42;
       transition: background 0.8s ease;
-      animation: pulseOrb 15s ease-in-out infinite alternate;
     }
-    .o1 { width: 320px; height: 320px; top: -90px; left: -80px; background: var(--c-violet); }
-    .o2 { width: 260px; height: 260px; top: 38%; right: -90px; background: var(--c-cyan); animation-delay: -5s; }
-    .o3 { width: 300px; height: 300px; bottom: -100px; left: 18%; background: var(--c-rose); animation-delay: -10s; }
-    @keyframes pulseOrb {
-      0% { transform: translate(0, 0) scale(1); }
-      100% { transform: translate(18px, -22px) scale(1.1); }
-    }
+    .b1 { width: 320px; height: 320px; top: -110px; left: -90px; background: var(--neon-b); }
+    .b2 { width: 270px; height: 270px; top: 38%; right: -100px; background: var(--neon-a); }
+    .b3 { width: 300px; height: 300px; bottom: -100px; left: 20%; background: var(--neon-c); }
 
     .glass {
       background: var(--glass);
       backdrop-filter: var(--blur);
       -webkit-backdrop-filter: var(--blur);
       border: 1px solid var(--border);
-      box-shadow:
-        inset 0 1px 0 rgba(255, 255, 255, 0.14),
-        0 18px 44px rgba(0, 0, 0, 0.65);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.16), 0 22px 48px rgba(0,0,0,0.65);
     }
 
-    .mobile-app {
+    .app {
       position: relative;
       z-index: 1;
       max-width: 480px;
@@ -89,255 +81,280 @@
     .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
     .logo {
       width: 38px; height: 38px; border-radius: 13px; padding: 1.5px;
-      background: linear-gradient(135deg, var(--c-cyan), var(--c-violet), var(--c-rose));
-      box-shadow: 0 0 22px rgba(147, 51, 234, 0.45);
+      background: linear-gradient(135deg, var(--neon-a), var(--neon-b), var(--neon-c));
+      box-shadow: 0 0 24px rgba(0, 240, 255, 0.35);
+      flex: 0 0 auto;
     }
     .logo > div {
-      width: 100%; height: 100%; border-radius: 11.5px; background: #05060c;
+      width: 100%; height: 100%; border-radius: 11.5px; background: #04050c;
       display: grid; place-items: center; font-weight: 800; font-size: 16px;
     }
     h1 { margin: 0; font-size: 20px; letter-spacing: -0.03em; }
     .sub { font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-    .hdr-btns { display: flex; gap: 7px; }
-    .pill-btn {
+    .hdr-btns { display: flex; gap: 7px; flex: 0 0 auto; }
+    .icon-pill {
       border: 1px solid var(--border);
-      background: var(--glass-hi);
+      background: var(--glass);
       color: var(--text);
       border-radius: 999px;
       padding: 7px 11px;
-      font-size: 11.5px;
+      font-size: 12px;
       font-weight: 600;
       cursor: pointer;
     }
-    .pill-btn.gold {
-      border-color: rgba(251, 191, 36, 0.45);
-      color: var(--c-gold);
-      background: rgba(251, 191, 36, 0.08);
-    }
 
-    /* Aura selector */
     .aura-strip {
-      display: flex; gap: 7px; overflow-x: auto;
-      padding-bottom: 6px; margin-bottom: 12px; scrollbar-width: none;
+      display: flex; gap: 8px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 12px;
+      scrollbar-width: none;
     }
     .aura-strip::-webkit-scrollbar { display: none; }
     .chip {
       flex: 0 0 auto; padding: 8px 13px; border-radius: 999px;
       border: 1px solid var(--border); background: var(--glass);
-      color: var(--muted); font-size: 12.5px; font-weight: 600; cursor: pointer;
+      color: var(--text); font-size: 12.5px; font-weight: 600; cursor: pointer;
     }
     .chip.active {
-      color: var(--text);
-      border-color: rgba(34, 211, 238, 0.55);
-      background: linear-gradient(135deg, rgba(147,51,234,0.28), rgba(34,211,238,0.16));
-      box-shadow: 0 0 18px rgba(147, 51, 234, 0.25);
+      background: linear-gradient(135deg, rgba(0,240,255,0.22), rgba(157,78,221,0.28));
+      border-color: var(--neon-a);
+      box-shadow: 0 0 18px rgba(0,240,255,0.22);
     }
 
-    /* Collections pills */
-    .col-strip {
-      display: flex; gap: 6px; overflow-x: auto;
-      padding-bottom: 8px; margin-bottom: 12px; scrollbar-width: none;
-    }
-    .col-strip::-webkit-scrollbar { display: none; }
-    .col-btn {
-      flex: 0 0 auto; padding: 6px 11px; border-radius: 12px;
-      border: 1px solid rgba(255,255,255,0.08); background: rgba(255,255,255,0.03);
-      color: var(--muted); font-size: 12px; font-weight: 600; cursor: pointer;
-    }
-    .col-btn.active { color: var(--text); border-color: rgba(225,29,72,0.55); background: rgba(225,29,72,0.14); }
-
-    .hero {
-      border-radius: 26px; padding: 20px; margin-bottom: 14px;
-      position: relative; overflow: hidden;
+    .card {
+      border-radius: 24px;
+      padding: 18px;
+      margin-bottom: 14px;
+      position: relative;
+      overflow: hidden;
     }
     .eyebrow {
-      font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.12em;
-      color: var(--c-cyan); font-weight: 700; margin-bottom: 6px;
+      font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.11em;
+      color: var(--neon-a); font-weight: 700; margin-bottom: 6px;
     }
-    .hero h2 { margin: 0 0 6px; font-size: 23px; letter-spacing: -0.03em; }
-    .hero p { margin: 0 0 14px; color: var(--muted); font-size: 13px; line-height: 1.45; }
+    .card h2 { margin: 0 0 6px; font-size: 22px; letter-spacing: -0.025em; }
+    .card p { margin: 0 0 14px; color: var(--muted); font-size: 13.5px; line-height: 1.45; }
 
     .btn-neon {
       border: 0; border-radius: 14px; padding: 11px 16px;
-      font-size: 13px; font-weight: 700; color: #05060c;
-      background: linear-gradient(90deg, var(--c-cyan), var(--c-violet), var(--c-rose));
-      cursor: pointer; box-shadow: 0 0 24px rgba(147, 51, 234, 0.4);
+      font-size: 13.5px; font-weight: 700; color: #04050c;
+      background: linear-gradient(90deg, var(--neon-a), #9efcff, var(--neon-c));
+      box-shadow: 0 0 24px rgba(0,240,255,0.3); cursor: pointer;
     }
     .btn-ghost {
-      border: 1px solid var(--border); border-radius: 14px; padding: 11px 14px;
-      font-size: 13px; font-weight: 600; color: var(--text);
-      background: rgba(255,255,255,0.04); cursor: pointer;
+      border: 1px solid var(--border-hi); border-radius: 14px; padding: 11px 14px;
+      font-size: 13.5px; font-weight: 600; color: var(--text);
+      background: rgba(255,255,255,0.05); cursor: pointer;
     }
     .btn-row { display: flex; flex-wrap: wrap; gap: 8px; }
 
-    /* Track rows */
-    .tracks { display: flex; flex-direction: column; gap: 8px; }
-    .track {
-      display: flex; align-items: center; gap: 11px;
-      padding: 10px 12px; border-radius: 18px; cursor: pointer;
-      transition: transform 0.12s ease, border-color 0.2s ease;
+    /* Totem Announcement Banner */
+    .totem-banner {
+      border-radius: 22px;
+      padding: 14px 16px;
+      margin-bottom: 14px;
+      border-color: rgba(255, 209, 102, 0.35);
+      background: linear-gradient(135deg, rgba(255, 209, 102, 0.12), rgba(157, 78, 221, 0.14));
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
     }
-    .track:active { transform: scale(0.985); }
-    .track.playing { border-color: rgba(34,211,238,0.6); box-shadow: 0 0 18px rgba(34,211,238,0.16); }
-    .cover {
-      width: 46px; height: 46px; border-radius: 13px; flex: 0 0 auto;
-      display: grid; place-items: center; font-weight: 800; color: #05060c; font-size: 15px;
-    }
-    .meta { flex: 1; min-width: 0; }
-    .title { font-size: 14px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .artist { font-size: 11.5px; color: var(--muted); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .ai-tag {
-      font-size: 10px; padding: 2px 6px; border-radius: 999px;
-      background: rgba(147, 51, 234, 0.22); border: 1px solid rgba(147,51,234,0.45);
-      color: #d8b4fe; margin-left: 6px; vertical-align: middle;
-    }
-    .icon-btn { background: transparent; border: 0; color: var(--text); font-size: 18px; padding: 5px; cursor: pointer; }
-    .icon-btn.liked { color: var(--c-rose); text-shadow: 0 0 12px rgba(225,29,72,0.85); }
 
-    /* Tarot 2027 3D Card */
-    .tarot-wrap {
-      display: flex; flex-direction: column; align-items: center;
-      perspective: 1100px; padding: 8px 0 16px;
+    /* Tarot 2027 */
+    .tarot-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin: 12px 0;
     }
-    .tarot-card {
-      width: 248px; height: 368px; position: relative;
+    .tarot-slot { perspective: 900px; cursor: pointer; }
+    .tarot-inner {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 2 / 3.2;
       transform-style: preserve-3d;
-      transition: transform 1.15s cubic-bezier(0.22, 1, 0.36, 1);
-      cursor: pointer;
+      transition: transform 0.85s cubic-bezier(0.22, 1, 0.36, 1);
     }
-    .tarot-card.spinning { transform: rotateY(1080deg) scale(1.04); }
-    .tarot-card.revealed { transform: rotateY(180deg); }
+    .tarot-slot.flipped .tarot-inner { transform: rotateY(180deg); }
     .tarot-face {
-      position: absolute; inset: 0; border-radius: 26px;
+      position: absolute; inset: 0; border-radius: 18px;
       backface-visibility: hidden; -webkit-backface-visibility: hidden;
-      padding: 22px; display: flex; flex-direction: column; justify-content: space-between;
-      border: 1px solid rgba(251, 191, 36, 0.45);
-      box-shadow: 0 24px 60px rgba(0,0,0,0.8), 0 0 36px rgba(147, 51, 234, 0.32);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      padding: 10px; text-align: center;
+      border: 1px solid rgba(255,255,255,0.22);
     }
     .tarot-back {
       background:
-        radial-gradient(circle at 50% 35%, rgba(251,191,36,0.22), transparent 55%),
-        linear-gradient(155deg, #120824, #060711 65%, #1c071b);
-      align-items: center; justify-content: center; text-align: center;
-    }
-    .tarot-sigil {
-      width: 96px; height: 96px; border-radius: 50%;
-      border: 1px solid rgba(251, 191, 36, 0.55);
-      display: grid; place-items: center; font-size: 38px; color: var(--c-gold);
-      box-shadow: 0 0 30px rgba(251, 191, 36, 0.25);
-      margin-bottom: 14px;
+        radial-gradient(circle at 50% 35%, rgba(255,209,102,0.28), transparent 60%),
+        linear-gradient(160deg, #16102b, #070914);
+      box-shadow: inset 0 0 0 1px rgba(255,209,102,0.35);
     }
     .tarot-front {
       transform: rotateY(180deg);
       background:
-        radial-gradient(circle at 80% 15%, rgba(34,211,238,0.25), transparent 50%),
-        linear-gradient(160deg, #1b0b2e, #070914 60%, #24071d);
+        radial-gradient(circle at 50% 20%, rgba(0,240,255,0.26), transparent 65%),
+        linear-gradient(160deg, #121833, #070711);
+      border-color: var(--neon-a);
     }
+    .tarot-glyph { font-size: 26px; margin-bottom: 6px; }
+    .tarot-title { font-size: 12px; font-weight: 800; color: var(--gold); margin-bottom: 4px; }
+    .tarot-desc { font-size: 10.5px; color: var(--text); line-height: 1.3; }
+    .tarot-slot.locked { opacity: 0.42; pointer-events: none; }
 
-    /* YouTube Music style Wrapped Story Modal */
-    .wrapped-story {
+    /* Search */
+    .search-box {
+      display: flex; align-items: center; gap: 10px;
+      padding: 12px 14px; border-radius: 18px; margin-bottom: 12px;
+    }
+    .search-box input {
+      width: 100%; background: transparent; border: 0; outline: 0;
+      color: var(--text); font-size: 15px;
+    }
+    .search-box input::placeholder { color: var(--muted); }
+
+    /* Tracks */
+    .sec-title {
+      display: flex; justify-content: space-between; align-items: center;
+      margin: 16px 0 8px; font-size: 15px; font-weight: 700;
+    }
+    .sec-title span { font-size: 11.5px; color: var(--muted); font-weight: 500; }
+    .track-list { display: flex; flex-direction: column; gap: 9px; }
+    .track {
+      display: flex; align-items: center; gap: 11px;
+      padding: 10px 12px; border-radius: 17px; cursor: pointer;
+    }
+    .track.playing { border-color: var(--neon-a); box-shadow: 0 0 18px rgba(0,240,255,0.2); }
+    .cover {
+      width: 46px; height: 46px; border-radius: 13px; flex: 0 0 auto;
+      display: grid; place-items: center; font-weight: 800; color: #04050c;
+    }
+    .meta { flex: 1; min-width: 0; }
+    .title { font-size: 14px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .artist { font-size: 11.5px; color: var(--muted); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .tag-ai {
+      font-size: 10px; padding: 2px 6px; border-radius: 999px;
+      background: rgba(157,78,221,0.22); border: 1px solid rgba(157,78,221,0.45);
+      color: #e4c1ff; margin-left: 6px; vertical-align: middle;
+    }
+    .icon-btn { background: transparent; border: 0; color: var(--text); font-size: 18px; padding: 6px; cursor: pointer; }
+    .icon-btn.liked { color: var(--neon-c); text-shadow: 0 0 12px rgba(255,42,133,0.85); }
+
+    /* Sub-tabs (Library) */
+    .sub-tabs { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 12px; scrollbar-width: none; }
+    .sub-tabs::-webkit-scrollbar { display: none; }
+
+    /* Wrapped Stories (YouTube Music style) */
+    .wrapped-modal {
       position: fixed; inset: 0; z-index: 80;
       background: #020307;
       display: none; flex-direction: column; justify-content: space-between;
-      padding: 16px 18px 28px; max-width: 480px; margin: 0 auto;
+      padding: 16px 18px 28px;
+      max-width: 520px; margin: 0 auto;
     }
-    .wrapped-story.open { display: flex; }
-    .story-bars { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; }
-    .story-bar { height: 3px; border-radius: 999px; background: rgba(255,255,255,0.18); overflow: hidden; }
-    .story-bar > div { height: 100%; width: 0%; background: linear-gradient(90deg, var(--c-cyan), var(--c-rose)); }
+    .wrapped-modal.open { display: flex; }
+    .story-bars { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; margin-bottom: 14px; }
+    .story-bar { height: 3px; border-radius: 999px; background: rgba(255,255,255,0.2); overflow: hidden; }
+    .story-bar > div { height: 100%; width: 0%; background: #fff; transition: width 0.25s linear; }
+    .story-bar.done > div { width: 100%; }
     .story-slide {
-      flex: 1; display: flex; flex-direction: column; justify-content: center;
-      padding: 24px 18px; margin: 14px 0; border-radius: 30px;
+      flex: 1; border-radius: 28px; padding: 26px 22px;
+      display: flex; flex-direction: column; justify-content: center;
+      border: 1px solid rgba(255,255,255,0.18);
       background:
-        radial-gradient(circle at 85% 18%, rgba(147,51,234,0.42), transparent 52%),
-        radial-gradient(circle at 15% 88%, rgba(225,29,72,0.35), transparent 55%),
-        rgba(12, 14, 26, 0.9);
-      border: 1px solid rgba(255,255,255,0.14);
+        radial-gradient(circle at 85% 15%, rgba(0,240,255,0.28), transparent 45%),
+        radial-gradient(circle at 15% 88%, rgba(255,42,133,0.3), transparent 50%),
+        linear-gradient(160deg, #130c29, #050712);
     }
-    .story-num {
-      font-size: 52px; font-weight: 900; letter-spacing: -0.04em; line-height: 1;
-      background: linear-gradient(90deg, var(--c-cyan), #fff, var(--c-rose));
+    .story-giant {
+      font-size: 46px; font-weight: 900; letter-spacing: -0.04em; line-height: 1.05;
+      background: linear-gradient(90deg, var(--neon-a), #fff, var(--neon-c));
       -webkit-background-clip: text; -webkit-text-fill-color: transparent;
-      margin: 10px 0 12px;
+      margin: 10px 0;
     }
 
-    /* Settings & EQ inside settings */
-    .setting {
+    /* Settings & EQ hidden inside */
+    .row {
       display: flex; align-items: center; justify-content: space-between; gap: 12px;
-      padding: 13px 15px; border-radius: 18px; margin-bottom: 8px;
+      padding: 13px 15px; border-radius: 17px; margin-bottom: 9px;
     }
     .toggle {
-      width: 44px; height: 24px; border-radius: 999px; position: relative;
-      background: rgba(255,255,255,0.14); border: 1px solid var(--border); cursor: pointer; flex: 0 0 auto;
+      position: relative; width: 44px; height: 24px; border-radius: 999px;
+      background: rgba(255,255,255,0.16); border: 1px solid var(--border); cursor: pointer; flex: 0 0 auto;
     }
     .toggle::after {
       content: ""; position: absolute; top: 2px; left: 2px; width: 18px; height: 18px;
-      border-radius: 50%; background: #fff; transition: 0.2s ease;
+      border-radius: 50%; background: #fff; transition: 0.2s;
     }
-    .toggle.on { background: linear-gradient(90deg, var(--c-violet), var(--c-cyan)); border-color: transparent; }
+    .toggle.on { background: linear-gradient(90deg, var(--neon-a), var(--neon-b)); border-color: transparent; }
     .toggle.on::after { transform: translateX(20px); }
 
-    .eq-box { border-radius: 22px; padding: 16px; margin-top: 10px; }
-    .eq-bands { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-top: 12px; }
-    .eq-col { display: flex; flex-direction: column; align-items: center; gap: 6px; }
-    .eq-col input { width: 100%; accent-color: var(--c-cyan); }
+    .eq-box {
+      border-radius: 20px; padding: 14px; margin-top: 10px;
+      background: rgba(0,0,0,0.35); border: 1px solid var(--border);
+    }
+    .eq-sliders { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-top: 10px; }
+    .eq-col { display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: 11px; color: var(--muted); }
+    .eq-col input { width: 100%; accent-color: var(--neon-a); }
 
     /* Player Dock */
     .dock {
       position: fixed; left: 10px; right: 10px; bottom: 74px;
-      max-width: 460px; margin: 0 auto; border-radius: 22px; padding: 9px 13px; z-index: 40;
+      max-width: 460px; margin: 0 auto; border-radius: 22px; padding: 9px 12px; z-index: 40;
     }
     .dock-row { display: flex; align-items: center; gap: 10px; }
-    .seek { width: 100%; height: 4px; margin-top: 7px; accent-color: var(--c-cyan); cursor: pointer; }
+    .seek {
+      -webkit-appearance: none; appearance: none; width: 100%; height: 3.5px;
+      border-radius: 999px; background: rgba(255,255,255,0.16); margin-top: 8px; outline: 0;
+    }
+    .seek::-webkit-slider-thumb {
+      -webkit-appearance: none; width: 12px; height: 12px; border-radius: 50%;
+      background: var(--neon-a); box-shadow: 0 0 10px var(--neon-a);
+    }
 
     /* Bottom Nav */
     .nav {
       position: fixed; left: 10px; right: 10px; bottom: 10px;
-      max-width: 460px; margin: 0 auto; border-radius: 22px; padding: 5px;
-      display: grid; grid-template-columns: repeat(4, 1fr); z-index: 40;
+      max-width: 460px; margin: 0 auto;
+      display: grid; grid-template-columns: repeat(5, 1fr);
+      padding: 5px; border-radius: 21px; z-index: 40;
     }
     .nav button {
       background: transparent; border: 0; color: var(--muted);
-      padding: 8px 2px; border-radius: 16px; font-size: 11px; font-weight: 600; cursor: pointer;
+      padding: 8px 2px; border-radius: 15px; font-size: 10px; font-weight: 600; cursor: pointer;
     }
     .nav button.active { color: var(--text); background: var(--glass-hi); }
   </style>
 </head>
 <body>
-  <div class="mesh">
-    <div class="aura-orb o1" id="orb1"></div>
-    <div class="aura-orb o2" id="orb2"></div>
-    <div class="aura-orb o3" id="orb3"></div>
+  <div class="bg-void">
+    <div class="blob b1" id="b1"></div>
+    <div class="blob b2" id="b2"></div>
+    <div class="blob b3" id="b3"></div>
   </div>
 
-  <div class="mobile-app">
+  <div class="app">
     <header>
       <div class="brand">
         <div class="logo"><div>A</div></div>
         <div>
           <h1>Aura</h1>
-          <div class="sub" id="hdrUser">Dark Stream · 2027</div>
+          <div class="sub" id="userSub">Dark Liquid Stream</div>
         </div>
       </div>
       <div class="hdr-btns">
-        <button class="pill-btn gold" id="openTarotBtn">🔮 Таро 2027</button>
-        <button class="pill-btn" id="openWrappedBtn">Итоги</button>
+        <button class="icon-pill" id="openWrappedBtn">✦ Итоги</button>
+        <button class="icon-pill" id="openSettingsBtn">⚙</button>
       </div>
     </header>
 
     <div class="aura-strip" id="auraStrip"></div>
-    <div class="col-strip" id="colStrip"></div>
     <main id="view"></main>
   </div>
 
   <!-- Mini Player -->
   <div class="glass dock">
     <div class="dock-row">
-      <div class="cover" id="pCover" style="background:linear-gradient(135deg,#22d3ee,#9333ea)">♪</div>
-      <div class="meta" style="cursor:pointer" id="dockInfo">
-        <div class="title" id="pTitle">Загрузка потока Aura...</div>
-        <div class="artist" id="pArtist">Нажмите Play</div>
+      <div class="cover" id="dockCover" style="background:linear-gradient(135deg,#00f0ff,#9d4edd)">♪</div>
+      <div class="meta">
+        <div class="title" id="dockTitle">Загрузка ауры...</div>
+        <div class="artist" id="dockArtist">Aura Stream</div>
       </div>
       <button class="icon-btn" id="prevBtn">⏮</button>
       <button class="icon-btn" id="playBtn">▶</button>
@@ -346,28 +363,29 @@
     <input type="range" class="seek" id="seekBar" min="0" max="100" value="0" />
   </div>
 
-  <!-- Mobile Bottom Nav -->
+  <!-- Mobile Nav -->
   <nav class="glass nav">
     <button class="active" data-tab="stream">Аура</button>
-    <button data-tab="playlist">Мой лист</button>
+    <button data-tab="search">Поиск</button>
+    <button data-tab="library">Плейлисты</button>
+    <button data-tab="tarot">Таро 2027</button>
     <button data-tab="cabinet">Кабинет</button>
-    <button data-tab="settings">Настройки</button>
   </nav>
 
-  <!-- YouTube Music Style Wrapped Story Modal -->
-  <div class="wrapped-story" id="wrappedModal">
+  <!-- Wrapped Stories Modal -->
+  <div class="wrapped-modal" id="wrappedModal">
     <div>
       <div class="story-bars" id="storyBars"></div>
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:12px;">
-        <span class="eyebrow" style="margin:0;">Aura Wrapped · 2026</span>
-        <button class="pill-btn" id="closeWrappedBtn">✕ Закрыть</button>
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <span class="eyebrow" style="margin:0;">Aura Recap · 2026</span>
+        <button class="icon-pill" id="closeWrappedBtn">✕ Закрыть</button>
       </div>
     </div>
     <div class="story-slide" id="storySlide"></div>
     <div class="btn-row" style="justify-content:space-between;">
-      <button class="btn-ghost" id="prevSlideBtn">← Назад</button>
-      <button class="btn-neon" id="shareStoryBtn">📤 В сторис</button>
-      <button class="btn-ghost" id="nextSlideBtn">Далее →</button>
+      <button class="btn-ghost" id="prevStoryBtn">← Назад</button>
+      <button class="btn-neon" id="shareStoryBtn">В сторис</button>
+      <button class="btn-ghost" id="nextStoryBtn">Далее →</button>
     </div>
   </div>
 
@@ -377,398 +395,384 @@
     const tg = window.Telegram?.WebApp;
     let tgUser = null;
     if (tg) {
-      try { tg.ready(); tg.expand(); tgUser = tg.initDataUnsafe?.user || null; } catch {}
+      try {
+        tg.ready();
+        tg.expand();
+        tgUser = tg.initDataUnsafe?.user || null;
+      } catch {}
     }
 
-    const safeJSON = (k, fb) => { try { const v = JSON.parse(localStorage.getItem(k) || "null"); return v ?? fb; } catch { return fb; } };
-    const esc = (s = "") => String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+    const safeJSON = (k, fb) => {
+      try { const v = JSON.parse(localStorage.getItem(k) || "null"); return v ?? fb; } catch { return fb; }
+    };
 
     const AURAS = [
-      { id: "all", label: "✦ Все", c1: "#9333ea", c2: "#22d3ee", c3: "#e11d48" },
-      { id: "cyber", label: "⚡ Cyber", c1: "#22d3ee", c2: "#6366f1", c3: "#e11d48" },
-      { id: "lyric", label: "🖋 Лирика", c1: "#a855f7", c2: "#ec4899", c3: "#3b82f6" },
-      { id: "love", label: "♥ О любви", c1: "#e11d48", c2: "#9333ea", c3: "#fb7185" }
-    ];
-
-    const COLLECTIONS = [
-      { id: "all", label: "Поток" },
-      { id: "month", label: "Топ месяца" },
-      { id: "week", label: "Хит недели" },
-      { id: "lyric", label: "Лирика" },
-      { id: "love", label: "Песни о любви" }
+      { id: "all", label: "✨ Все", c1: "#9d4edd", c2: "#00f0ff", c3: "#ff2a85" },
+      { id: "cyber", label: "⚡ Cyber", c1: "#00f0ff", c2: "#3b82f6", c3: "#ff2a85" },
+      { id: "focus", label: "🧊 Focus", c1: "#06b6d4", c2: "#6366f1", c3: "#00f0ff" },
+      { id: "velvet", label: "💜 Velvet", c1: "#9d4edd", c2: "#db2777", c3: "#ff2a85" }
     ];
 
     const TAROT_2027 = [
-      { title: "Звезда Неона", sign: "✦", text: "2027 год откроет вам новую сцену и людей, которые слышат вас без слов." },
-      { title: "Луна Стеклянного Дождя", sign: "☾", text: "Интуиция станет вашим главным компасом — доверяйте тихим знакам." },
-      { title: "Солнце Полночи", sign: "☀", text: "Смелый проект, который вы откладывали, принесёт признание и доход." },
-      { title: "Башня Перемен", sign: "⚡", text: "Старые рамки рухнут красиво, освободив место для вашей настоящей ауры." },
-      { title: "Чаша Глубины", sign: "♥", text: "Год глубокой близости, честных разговоров и музыки, остающейся навсегда." }
+      { glyph: "☾", title: "Луна Неона", desc: "Год смелых ночных решений и сильного внутреннего голоса." },
+      { glyph: "✦", title: "Звезда Потока", desc: "Неожиданный творческий прорыв и новые люди рядом." },
+      { glyph: "◈", title: "Стекло 2027", desc: "Ясность, фокус и гармония без лишнего шума." }
     ];
 
-    const EQ_FREQS = [60, 230, 910, 3600, 14000];
-
     const SEED_TRACKS = [
-      { id: "a1", title: "Midnight Glass", artist: "Aura Synth", aura: "cyber", col: "month", ai: false, freq: 220, grad: "linear-gradient(135deg,#22d3ee,#9333ea)", url: "" },
-      { id: "a2", title: "Письма в темноту", artist: "Ночной Поэт", aura: "lyric", col: "lyric", ai: false, freq: 196, grad: "linear-gradient(135deg,#a855f7,#e11d48)", url: "" },
-      { id: "a3", title: "Держи меня за пульс", artist: "Velvet Room", aura: "love", col: "love", ai: false, freq: 246.9, grad: "linear-gradient(135deg,#e11d48,#9333ea)", url: "" },
-      { id: "a4", title: "Neural Mirage", artist: "SynthForge AI", aura: "cyber", col: "week", ai: true, freq: 261.6, grad: "linear-gradient(135deg,#06b6d4,#3b82f6)", url: "" },
-      { id: "a5", title: "Стекло и рассвет", artist: "Ария Тишины", aura: "lyric", col: "month", ai: false, freq: 293.6, grad: "linear-gradient(135deg,#c026d3,#22d3ee)", url: "" },
-      { id: "a6", title: "Echoes of Us", artist: "Lumen AI", aura: "love", col: "love", ai: true, freq: 329.6, grad: "linear-gradient(135deg,#fb7185,#9333ea)", url: "" }
+      { id: "t1", title: "Midnight Velvet", artist: "Sora Tape", aura: "velvet", shelf: "month", isAI: false, freq: 196, grad: "linear-gradient(135deg,#9d4edd,#ff2a85)", url: "" },
+      { id: "t2", title: "Pulse of Glass", artist: "Kairo Pulse", aura: "cyber", shelf: "week", isAI: false, freq: 220, grad: "linear-gradient(135deg,#00f0ff,#6366f1)", url: "" },
+      { id: "t3", title: "Letters in Rain", artist: "Mira & Void", aura: "focus", shelf: "lyrics", isAI: false, freq: 246.9, grad: "linear-gradient(135deg,#06b6d4,#9d4edd)", url: "" },
+      { id: "t4", title: "Stay Until Dawn", artist: "Velvet Echo", aura: "velvet", shelf: "love", isAI: false, freq: 261.6, grad: "linear-gradient(135deg,#ff2a85,#f59e0b)", url: "" },
+      { id: "t5", title: "Synth Neural 09", artist: "Aura Lab AI", aura: "cyber", shelf: "week", isAI: true, freq: 293.6, grad: "linear-gradient(135deg,#00f0ff,#ff2a85)", url: "" },
+      { id: "t6", title: "Quiet Gravity", artist: "Nordic Synth", aura: "focus", shelf: "month", isAI: false, freq: 329.6, grad: "linear-gradient(135deg,#00f0ff,#10b981)", url: "" }
     ];
 
     let TRACKS = [...SEED_TRACKS];
 
     let state = {
       tab: "stream",
+      libShelf: "mine",
       aura: "all",
-      col: "all",
+      query: "",
       user: tgUser || safeJSON("aura_user", null),
-      hideAi: localStorage.getItem("aura_hide_ai") === "true",
+      hideAI: localStorage.getItem("aura_hide_ai") === "true",
+      tarotPicked: localStorage.getItem("aura_tarot_2027") || "",
       eqGains: safeJSON("aura_eq", [4, 2, 0, 3, 5]),
-      tarotDrawn: safeJSON("aura_tarot_2027", null),
-      tarotSpinning: false,
-      myPlaylist: new Set((safeJSON("aura_my_list", ["a1", "a3"]) || []).map(String)),
-      plays: Number(localStorage.getItem("aura_plays") || 128),
-      minutes: Number(localStorage.getItem("aura_minutes") || 4120),
+      favorites: new Set((safeJSON("aura_favs", ["t1", "t4"]) || []).map(String)),
+      plays: Number(localStorage.getItem("aura_plays") || 64),
+      minutes: Number(localStorage.getItem("aura_minutes") || 2410),
       currentIndex: 0,
       isPlaying: false,
       progress: 0,
       simTime: 0,
-      simDuration: 185,
+      simDur: 185,
       storyIndex: 0
     };
 
-    // Audio + EQ + Magic Tarot chime
+    const esc = v => String(v).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+    const fmt = s => `${Math.floor(Math.max(0,s)/60)}:${String(Math.floor(Math.max(0,s)%60)).padStart(2,"0")}`;
+
+    // Web Audio + EQ + Magic Tarot Chime
     const audio = document.getElementById("audio");
-    let audioCtx = null, sourceNode = null, filters = [], osc = null, gain = null;
+    let ctx = null, srcNode = null, filters = [], osc = null, gain = null;
 
     function ensureAudio() {
-      const Ctx = window.AudioContext || window.webkitAudioContext;
-      if (!Ctx) return null;
-      if (!audioCtx) {
-        audioCtx = new Ctx();
-        filters = EQ_FREQS.map((f, i) => {
-          const node = audioCtx.createBiquadFilter();
-          node.type = i === 0 ? "lowshelf" : i === 4 ? "highshelf" : "peaking";
-          node.frequency.value = f;
-          node.gain.value = Number(state.eqGains[i] || 0);
-          return node;
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return null;
+      if (!ctx) {
+        ctx = new AC();
+        const freqs = [60, 230, 910, 3600, 14000];
+        const types = ["lowshelf", "peaking", "peaking", "peaking", "highshelf"];
+        filters = freqs.map((f, i) => {
+          const n = ctx.createBiquadFilter();
+          n.type = types[i]; n.frequency.value = f; n.gain.value = state.eqGains[i] || 0;
+          return n;
         });
         for (let i = 0; i < filters.length - 1; i++) filters[i].connect(filters[i + 1]);
-        filters[filters.length - 1].connect(audioCtx.destination);
+        filters[filters.length - 1].connect(ctx.destination);
       }
-      if (audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
-      if (!sourceNode) {
-        try { sourceNode = audioCtx.createMediaElementSource(audio); sourceNode.connect(filters[0]); } catch {}
+      if (ctx.state === "suspended") ctx.resume().catch(() => {});
+      if (!srcNode) {
+        try { srcNode = ctx.createMediaElementSource(audio); srcNode.connect(filters[0]); } catch {}
       }
-      return audioCtx;
+      return ctx;
     }
 
-    function playMagicChime() {
-      const ctx = ensureAudio();
-      if (!ctx) return;
+    function playTarotChime() {
+      const ac = ensureAudio();
+      if (!ac) return;
       const notes = [523.25, 659.25, 783.99, 1046.5];
       notes.forEach((freq, idx) => {
-        const o = ctx.createOscillator();
-        const g = ctx.createGain();
+        const o = ac.createOscillator();
+        const g = ac.createGain();
         o.type = "sine";
         o.frequency.value = freq;
-        const start = ctx.currentTime + idx * 0.14;
+        const start = ac.currentTime + idx * 0.12;
         g.gain.setValueAtTime(0.0001, start);
-        g.gain.exponentialRampToValueAtTime(0.06, start + 0.06);
-        g.gain.exponentialRampToValueAtTime(0.0001, start + 1.3);
-        o.connect(g); g.connect(ctx.destination);
-        o.start(start); o.stop(start + 1.35);
+        g.gain.exponentialRampToValueAtTime(0.05, start + 0.04);
+        g.gain.exponentialRampToValueAtTime(0.0001, start + 0.85);
+        o.connect(g); g.connect(ac.destination);
+        o.start(start); o.stop(start + 0.9);
       });
     }
 
     function startSynth(freq) {
       stopSynth();
-      const ctx = ensureAudio();
-      if (!ctx) return;
+      const ac = ensureAudio();
+      if (!ac) return;
       try {
-        osc = ctx.createOscillator(); gain = ctx.createGain();
-        osc.type = "triangle"; osc.frequency.value = freq || 220; gain.gain.value = 0.03;
+        osc = ac.createOscillator(); gain = ac.createGain();
+        osc.type = "triangle"; osc.frequency.value = freq || 220;
+        gain.gain.value = 0.03;
         osc.connect(gain); gain.connect(filters[0]); osc.start();
       } catch {}
     }
     function stopSynth() { if (osc) { try { osc.stop(); osc.disconnect(); } catch {} osc = null; } }
 
-    function applyEq() {
-      filters.forEach((n, i) => { n.gain.value = Number(state.eqGains[i] || 0); });
-      try { localStorage.setItem("aura_eq", JSON.stringify(state.eqGains)); } catch {}
-    }
-
-    async function loadAudiusStream() {
+    async function loadAudius(q = "") {
       try {
         const hRes = await fetch("https://api.audius.co");
-        const hJson = await hRes.json();
-        const host = hJson?.data?.[0] || "https://discoveryprovider.audius.co";
-        const tRes = await fetch(`${host}/v1/tracks/trending?limit=24&app_name=AuraDark`);
-        const tJson = await tRes.json();
-        const list = (tJson?.data || []).filter(t => t?.id).map((t, i) => {
-          const genre = String(t.genre || "").toLowerCase();
-          const isAi = /ai|synth|bot|generative/.test(`${t.title} ${t.user?.name}`);
-          const aura = genre.includes("ambient") || genre.includes("chill") ? "lyric" : genre.includes("r&b") || genre.includes("soul") ? "love" : "cyber";
-          const col = i < 5 ? "month" : i < 11 ? "week" : aura;
+        const host = (await hRes.json())?.data?.[0] || "https://discoveryprovider.audius.co";
+        const app = "AuraDarkTMA";
+        const url = q
+          ? `${host}/v1/tracks/search?query=${encodeURIComponent(q)}&app_name=${app}`
+          : `${host}/v1/tracks/trending?limit=24&app_name=${app}`;
+        const list = (await (await fetch(url)).json())?.data || [];
+        return list.filter(t => t && t.id).map((t, i) => {
+          const g = String(t.genre || "").toLowerCase();
+          const aura = g.includes("ambient") || g.includes("chill") ? "focus" : (g.includes("r&b") || g.includes("house") ? "velvet" : "cyber");
+          const shelves = ["month", "week", "lyrics", "love"];
           return {
             id: String(t.id),
             title: t.title || "Untitled",
-            artist: t.user?.name || "Aura Artist",
-            aura, col, ai: isAi,
+            artist: t.user?.name || "Audius Artist",
+            aura,
+            shelf: shelves[i % shelves.length],
+            isAI: /ai|bot|synth|neural/i.test(`${t.title} ${t.user?.name || ""}`),
             freq: 200 + (i % 6) * 28,
-            grad: "linear-gradient(135deg,#22d3ee,#9333ea,#e11d48)",
-            url: `${host}/v1/tracks/${t.id}/stream?app_name=AuraDark`
+            grad: "linear-gradient(135deg,#00f0ff,#9d4edd,#ff2a85)",
+            url: `${host}/v1/tracks/${t.id}/stream?app_name=${app}`
           };
         });
-        if (list.length) {
-          TRACKS = list;
-          updatePlayer();
-          render();
-        }
-      } catch {}
+      } catch { return []; }
     }
 
     function visibleTracks() {
       return TRACKS.filter(t => {
-        if (state.hideAi && t.ai) return false;
+        if (state.hideAI && t.isAI) return false;
         if (state.aura !== "all" && t.aura !== state.aura) return false;
-        if (state.col !== "all" && t.col !== state.col) return false;
         return true;
       });
     }
 
     function playTrackById(id) {
       const idx = TRACKS.findIndex(t => String(t.id) === String(id));
-      if (idx === -1) return;
+      if (idx < 0) return;
+      ensureAudio();
       state.currentIndex = idx;
       const t = TRACKS[idx];
-      state.isPlaying = true;
-      state.progress = 0; state.simTime = 0;
+      state.isPlaying = true; state.progress = 0; state.simTime = 0;
       state.plays += 1; state.minutes += 3;
-      try {
-        localStorage.setItem("aura_plays", String(state.plays));
-        localStorage.setItem("aura_minutes", String(state.minutes));
-      } catch {}
-      if (t.url) {
-        stopSynth();
-        audio.src = t.url;
-        audio.play().catch(() => startSynth(t.freq));
-      } else {
-        audio.pause();
-        startSynth(t.freq);
-      }
-      updatePlayer();
-      render();
+      localStorage.setItem("aura_plays", String(state.plays));
+      localStorage.setItem("aura_minutes", String(state.minutes));
+      if (t.url) { stopSynth(); audio.src = t.url; audio.play().catch(() => startSynth(t.freq)); }
+      else { audio.pause(); startSynth(t.freq); }
+      tg?.HapticFeedback?.selectionChanged?.();
+      updateDock(); render();
     }
-
-    audio.addEventListener("error", () => {
-      if (!state.isPlaying) return;
-      const t = TRACKS[state.currentIndex];
-      if (t) startSynth(t.freq);
-    });
-    audio.addEventListener("ended", () => {
-      const list = visibleTracks();
-      if (!list.length) return;
-      const cur = list.findIndex(t => t.id === TRACKS[state.currentIndex]?.id);
-      const next = list[(cur + 1) % list.length];
-      playTrackById(next.id);
-    });
 
     function togglePlay() {
+      ensureAudio();
       const t = TRACKS[state.currentIndex] || SEED_TRACKS[0];
       if (state.isPlaying) { state.isPlaying = false; audio.pause(); stopSynth(); }
-      else {
-        state.isPlaying = true;
-        if (t.url) audio.play().catch(() => startSynth(t.freq));
-        else startSynth(t.freq);
-      }
-      updatePlayer();
+      else { state.isPlaying = true; if (t.url) audio.play().catch(() => startSynth(t.freq)); else startSynth(t.freq); }
+      updateDock();
     }
 
-    function toggleMyList(id, e) {
+    function stepTrack(delta) {
+      const list = visibleTracks();
+      if (!list.length) return;
+      const cur = TRACKS[state.currentIndex];
+      const pos = Math.max(0, list.findIndex(t => t.id === cur?.id));
+      const next = list[(pos + delta + list.length) % list.length];
+      playTrackById(next.id);
+    }
+
+    function toggleFav(id, e) {
       e?.stopPropagation();
       const k = String(id);
-      if (state.myPlaylist.has(k)) state.myPlaylist.delete(k);
-      else state.myPlaylist.add(k);
-      try { localStorage.setItem("aura_my_list", JSON.stringify([...state.myPlaylist])); } catch {}
-      tg?.HapticFeedback?.impactOccurred?.("light");
+      if (state.favorites.has(k)) state.favorites.delete(k); else state.favorites.add(k);
+      localStorage.setItem("aura_favs", JSON.stringify([...state.favorites]));
       render();
     }
 
-    function updatePlayer() {
+    function updateDock() {
       const t = TRACKS[state.currentIndex] || SEED_TRACKS[0];
-      document.getElementById("pTitle").textContent = t.title;
-      document.getElementById("pArtist").textContent = `${t.artist}${t.ai ? " · AI" : ""}`;
-      document.getElementById("pCover").style.background = t.grad;
+      document.getElementById("dockTitle").textContent = t.title;
+      document.getElementById("dockArtist").textContent = `${t.artist} · ${state.isPlaying ? "Играет" : "Пауза"}`;
+      document.getElementById("dockCover").style.background = t.grad;
       document.getElementById("playBtn").textContent = state.isPlaying ? "⏸" : "▶";
-    }
-
-    function drawTarot() {
-      if (state.tarotDrawn || state.tarotSpinning) return;
-      state.tarotSpinning = true;
-      render();
-      playMagicChime();
-      tg?.HapticFeedback?.notificationOccurred?.("success");
-      setTimeout(() => {
-        const card = TAROT_2027[Math.floor(Math.random() * TAROT_2027.length)];
-        state.tarotDrawn = card;
-        state.tarotSpinning = false;
-        try { localStorage.setItem("aura_tarot_2027", JSON.stringify(card)); } catch {}
-        render();
-      }, 1150);
-    }
-
-    const STORY_SLIDES = () => [
-      { tag: "01 / 04 · ЭФИР", num: `${state.minutes} мин`, text: "Столько времени вы провели внутри тёмного потока Aura." },
-      { tag: "02 / 04 · АУРА", num: state.aura === "all" ? "DARK MIX" : state.aura.toUpperCase(), text: "Ваша главная частота года — тишина, неон и глубокий бас." },
-      { tag: "03 / 04 · КОЛЛЕКЦИЯ", num: `${state.myPlaylist.size} треков`, text: "Сохранено в вашем личном плейлисте Aura." },
-      { tag: "04 / 04 · ПРОГНОЗ", num: state.tarotDrawn?.title || "2027", text: state.tarotDrawn?.text || "Откройте карту Таро 2027 на главном экране." }
-    ];
-
-    function openWrapped(idx = 0) {
-      state.storyIndex = idx;
-      document.getElementById("wrappedModal").classList.add("open");
-      renderStory();
-    }
-
-    function renderStory() {
-      const slides = STORY_SLIDES();
-      const s = slides[state.storyIndex] || slides[0];
-      document.getElementById("storyBars").innerHTML = slides.map((_, i) =>
-        `<div class="story-bar"><div style="width:${i < state.storyIndex ? "100%" : i === state.storyIndex ? "72%" : "0%"}"></div></div>`
-      ).join("");
-      document.getElementById("storySlide").innerHTML = `
-        <div class="eyebrow">${esc(s.tag)}</div>
-        <div class="story-num">${esc(s.num)}</div>
-        <p style="color:var(--text);font-size:16px;line-height:1.5;margin:0;">${esc(s.text)}</p>
-      `;
-    }
-
-    function shareToStory() {
-      const text = `Aura Wrapped 2026: ${state.minutes} мин в эфире, ${state.myPlaylist.size} треков в плейлисте. Карта 2027: ${state.tarotDrawn?.title || "скрыта"}.`;
-      if (tg?.shareToStory) {
-        tg.shareToStory("https://7-maker.github.io/aura-cover.png", { text });
-      } else if (navigator.clipboard?.writeText) {
-        navigator.clipboard.writeText(text).catch(() => {});
-        alert("Текст для сторис скопирован:\n" + text);
-      } else alert(text);
+      document.getElementById("seekBar").value = state.progress;
     }
 
     function trackHTML(t) {
       const playing = state.isPlaying && TRACKS[state.currentIndex]?.id === t.id;
-      const saved = state.myPlaylist.has(String(t.id));
+      const liked = state.favorites.has(String(t.id));
       return `
         <div class="glass track ${playing ? "playing" : ""}" onclick="playTrackById('${esc(t.id)}')">
           <div class="cover" style="background:${t.grad}">${playing ? "♫" : "▶"}</div>
           <div class="meta">
-            <div class="title">${esc(t.title)}${t.ai ? `<span class="ai-tag">AI</span>` : ""}</div>
-            <div class="artist">${esc(t.artist)}</div>
+            <div class="title">${esc(t.title)}${t.isAI ? `<span class="tag-ai">AI</span>` : ""}</div>
+            <div class="artist">${esc(t.artist)} · #${esc(t.aura)}</div>
           </div>
-          <button class="icon-btn ${saved ? "liked" : ""}" onclick="toggleMyList('${esc(t.id)}', event)">♥</button>
+          <button class="icon-btn ${liked ? "liked" : ""}" onclick="toggleFav('${esc(t.id)}', event)">♥</button>
         </div>
       `;
     }
 
+    function setTab(tab) {
+      state.tab = tab;
+      document.querySelectorAll(".nav button").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
+      render();
+    }
+
+    function renderAuraStrip() {
+      document.getElementById("auraStrip").innerHTML = AURAS.map(a =>
+        `<button class="chip ${state.aura === a.id ? "active" : ""}" onclick="setAura('${a.id}')">${a.label}</button>`
+      ).join("");
+    }
+
+    function setAura(id) {
+      state.aura = id;
+      const a = AURAS.find(x => x.id === id) || AURAS[0];
+      document.getElementById("b1").style.background = a.c1;
+      document.getElementById("b2").style.background = a.c2;
+      document.getElementById("b3").style.background = a.c3;
+      renderAuraStrip();
+      render();
+    }
+
+    let searchTimer = null;
     function render() {
-      document.getElementById("hdrUser").textContent = state.user ? `${state.user.first_name} · Aura` : "Dark Stream · 2027";
-      const a = AURAS.find(x => x.id === state.aura) || AURAS[0];
-      document.getElementById("orb1").style.background = a.c1;
-      document.getElementById("orb2").style.background = a.c2;
-      document.getElementById("orb3").style.background = a.c3;
-
-      document.getElementById("auraStrip").innerHTML = AURAS.map(x =>
-        `<button class="chip ${state.aura === x.id ? "active" : ""}" onclick="state.aura='${x.id}';render();">${x.label}</button>`
-      ).join("");
-
-      document.getElementById("colStrip").innerHTML = COLLECTIONS.map(c =>
-        `<button class="col-btn ${state.col === c.id ? "active" : ""}" onclick="state.col='${c.id}';render();">${c.label}</button>`
-      ).join("");
-
-      document.querySelectorAll(".nav button").forEach(b => b.classList.toggle("active", b.dataset.tab === state.tab));
-
+      renderAuraStrip();
+      const u = state.user;
+      document.getElementById("userSub").textContent = u ? `${u.first_name} · Aura Dark` : "Dark Liquid Stream";
       const view = document.getElementById("view");
-      if (state.tab === "tarot") {
-        const cls = state.tarotSpinning ? "spinning" : state.tarotDrawn ? "revealed" : "";
+      const list = visibleTracks();
+
+      if (state.tab === "stream") {
         view.innerHTML = `
-          <div class="tarot-wrap">
-            <div class="eyebrow" style="margin-bottom:10px;">${state.tarotDrawn ? "Карта 2027 открыта (1 из 1)" : "Нажмите — можно открыть только одну"}</div>
-            <div class="tarot-card ${cls}" onclick="drawTarot()">
-              <div class="tarot-face tarot-back">
-                <div class="tarot-sigil">✦</div>
-                <div style="font-weight:700;font-size:17px;">Аура 2027</div>
-                <div class="sub" style="margin-top:6px;">Звук + вращение</div>
-              </div>
-              <div class="tarot-face tarot-front">
-                <div class="eyebrow" style="color:var(--c-gold);">Предсказание 2027</div>
-                <div style="text-align:center;">
-                  <div style="font-size:42px;color:var(--c-gold);">${state.tarotDrawn?.sign || "✦"}</div>
-                  <h2 style="margin:8px 0;font-size:22px;">${esc(state.tarotDrawn?.title || "")}</h2>
-                  <p style="color:var(--muted);font-size:13.5px;line-height:1.5;">${esc(state.tarotDrawn?.text || "")}</p>
-                </div>
-                <div class="sub" style="text-align:center;">Сохранено на год</div>
-              </div>
+          <div class="glass totem-banner">
+            <div>
+              <div class="eyebrow" style="color:var(--gold);margin-bottom:2px;">Анонс обновления</div>
+              <div class="title">Тотемное животное Aura</div>
+              <div class="artist">Скоро: определим ваш звуковой тотем по ночным трекам.</div>
             </div>
+            <span style="font-size:26px;">🐺</span>
           </div>
-        `;
-      } else if (state.tab === "stream") {
-        const list = visibleTracks();
-        view.innerHTML = `
-          <section class="glass hero">
-            <div class="eyebrow">Стриминг Aura</div>
-            <h2>Тёмный эфир</h2>
-            <p>Непрерывный поток, подборки месяца/недели, лирика и песни о любви.</p>
+
+          <section class="glass card">
+            <div class="eyebrow">Стриминг ауры</div>
+            <h2>Aura Live Flow</h2>
+            <p>Непрерывный поток настроения${state.hideAI ? " · ИИ-треки скрыты" : ""}.</p>
             <div class="btn-row">
-              <button class="btn-neon" onclick="if(visibleTracks()[0])playTrackById(visibleTracks()[0].id)">▶ Запустить ауру</button>
-              <button class="btn-ghost" onclick="openWrapped(0)">Итоги в сторис</button>
+              <button class="btn-neon" onclick="playTrackById('${esc(list[0]?.id || "t1")}')">▶ Запустить ауру</button>
+              <button class="btn-ghost" onclick="setTab('tarot')">Карта 2027</button>
             </div>
           </section>
-          <div class="tracks">${list.map(trackHTML).join("") || `<p class="sub">Нет треков под текущий фильтр.</p>`}</div>
+
+          <div class="sec-title">Треки потока<span>${list.length}</span></div>
+          <div class="track-list">${list.map(trackHTML).join("") || `<p class="sub">Нет треков под фильтр</p>`}</div>
         `;
-      } else if (state.tab === "playlist") {
-        const mine = TRACKS.filter(t => state.myPlaylist.has(String(t.id)) && (!state.hideAi || !t.ai));
+      } else if (state.tab === "search") {
+        const q = state.query.trim().toLowerCase();
+        const matches = list.filter(t => !q || t.title.toLowerCase().includes(q) || t.artist.toLowerCase().includes(q));
         view.innerHTML = `
-          <section class="glass hero">
-            <div class="eyebrow">Личная библиотека</div>
-            <h2>Мой плейлист (${mine.length})</h2>
-            <p>Ваши сохранённые треки из потока Aura.</p>
+          <div class="glass search-box">
+            <span>🔍</span>
+            <input id="qInput" value="${esc(state.query)}" placeholder="Поиск треков или артистов..." />
+          </div>
+          <div class="track-list">${matches.map(trackHTML).join("") || `<p class="sub">Ничего не найдено</p>`}</div>
+        `;
+        const inp = document.getElementById("qInput");
+        inp.addEventListener("input", e => {
+          state.query = e.target.value;
+          render();
+          const n = document.getElementById("qInput");
+          if (n) { n.focus(); n.setSelectionRange(n.value.length, n.value.length); }
+          clearTimeout(searchTimer);
+          const term = state.query.trim();
+          if (!term) return;
+          searchTimer = setTimeout(async () => {
+            const found = await loadAudius(term);
+            if (found.length && state.query.trim() === term) {
+              TRACKS = found;
+              render();
+            }
+          }, 420);
+        });
+      } else if (state.tab === "library") {
+        const shelves = [
+          { id: "mine", label: "Мой плейлист" },
+          { id: "month", label: "Топ месяца" },
+          { id: "week", label: "Хит недели" },
+          { id: "lyrics", label: "Лирика" },
+          { id: "love", label: "Песни о любви" }
+        ];
+        const items = state.libShelf === "mine"
+          ? list.filter(t => state.favorites.has(String(t.id)))
+          : list.filter(t => t.shelf === state.libShelf);
+        view.innerHTML = `
+          <div class="sub-tabs">
+            ${shelves.map(s => `<button class="chip ${state.libShelf === s.id ? "active" : ""}" onclick="state.libShelf='${s.id}';render();">${s.label}</button>`).join("")}
+          </div>
+          <div class="track-list">${(items.length ? items : list).map(trackHTML).join("")}</div>
+        `;
+      } else if (state.tab === "tarot") {
+        const picked = state.tarotPicked;
+        view.innerHTML = `
+          <section class="glass card">
+            <div class="eyebrow" style="color:var(--gold);">Новогоднее предсказание · 2027</div>
+            <h2>Выберите одну карту Таро</h2>
+            <p>${picked ? "Карта открыта — ваш знак на 2027 год сохранён." : "Можно открыть только одну из трёх карт с волшебным звуком."}</p>
+            <div class="tarot-grid">
+              ${TAROT_2027.map((c, i) => {
+                const id = `c${i}`;
+                const isPicked = picked === id;
+                const locked = picked && !isPicked;
+                return `
+                  <div class="tarot-slot ${isPicked ? "flipped" : ""} ${locked ? "locked" : ""}" onclick="pickTarot('${id}')">
+                    <div class="tarot-inner">
+                      <div class="tarot-face tarot-back">
+                        <div class="tarot-glyph" style="color:var(--gold);">✦</div>
+                        <div style="font-size:11px;color:var(--muted);">2027</div>
+                      </div>
+                      <div class="tarot-face tarot-front">
+                        <div class="tarot-glyph">${c.glyph}</div>
+                        <div class="tarot-title">${c.title}</div>
+                        <div class="tarot-desc">${c.desc}</div>
+                      </div>
+                    </div>
+                  </div>
+                `;
+              }).join("")}
+            </div>
           </section>
-          <div class="tracks">${mine.map(trackHTML).join("") || `<p class="sub">Нажмите ♥ на треке, чтобы добавить.</p>`}</div>
         `;
       } else if (state.tab === "cabinet") {
-        const u = state.user;
         view.innerHTML = `
-          <section class="glass hero">
+          <section class="glass card">
             <div class="eyebrow">Личный кабинет</div>
             <h2>${u ? esc(u.first_name) : "Гость Telegram"}</h2>
-            <p>${u ? `@${esc(u.username || "member")} · ${state.minutes} мин в эфире` : "Войдите через Telegram для синхронизации."}</p>
+            <p>${u ? `@${esc(u.username || "member")} · ${state.minutes} мин в эфире` : "Войдите через Telegram для профиля"}</p>
             <div class="btn-row">
-              ${u
-                ? `<button class="btn-ghost" onclick="state.user=null;localStorage.removeItem('aura_user');render();">Выйти</button>`
-                : `<button class="btn-neon" onclick="state.user=tgUser||{first_name:'Aura User',username:'tg_user'};localStorage.setItem('aura_user',JSON.stringify(state.user));render();">Войти через Telegram</button>`}
-              <button class="btn-ghost" onclick="openWrapped(0)">Открыть Итоги</button>
+              ${u ? `<button class="btn-ghost" onclick="state.user=null;localStorage.removeItem('aura_user');render();">Выйти</button>`
+                   : `<button class="btn-neon" onclick="loginTG()">Войти через TG</button>`}
+              <button class="btn-ghost" onclick="openWrapped()">Итоги года</button>
             </div>
           </section>
         `;
       } else if (state.tab === "settings") {
         view.innerHTML = `
-          <div class="glass setting">
-            <div>
-              <div class="title">Убрать ИИ-треки</div>
-              <div class="artist">Скрыть сгенерированные нейросетью треки</div>
-            </div>
-            <div class="toggle ${state.hideAi ? "on" : ""}" onclick="state.hideAi=!state.hideAi;localStorage.setItem('aura_hide_ai',String(state.hideAi));render();"></div>
+          <section class="glass card">
+            <div class="eyebrow">Настройки</div>
+            <h2>Параметры Aura</h2>
+          </section>
+
+          <div class="glass row">
+            <div><div class="title">Убрать ИИ-треки</div><div class="artist">Скрывать сгенерированные треки из потока</div></div>
+            <div class="toggle ${state.hideAI ? "on" : ""}" onclick="toggleHideAI()"></div>
           </div>
 
           <div class="glass eq-box">
-            <div class="eyebrow">Эквалайзер (в настройках)</div>
-            <div class="eq-bands">
-              ${EQ_FREQS.map((f, i) => `
+            <div class="eyebrow" style="margin-bottom:4px;">Эквалайзер (скрыт в настройках)</div>
+            <div class="eq-sliders">
+              ${["60", "230", "910", "3.6k", "14k"].map((lbl, i) => `
                 <div class="eq-col">
-                  <span style="font-size:10.5px;color:var(--c-cyan)">${state.eqGains[i] > 0 ? "+" : ""}${state.eqGains[i]}</span>
-                  <input type="range" min="-10" max="10" step="1" value="${state.eqGains[i]}" oninput="state.eqGains[${i}]=Number(this.value);applyEq();render();" />
-                  <span style="font-size:10px;color:var(--muted)">${f >= 1000 ? (f/1000)+"k" : f}</span>
+                  <span>${state.eqGains[i] > 0 ? "+" : ""}${state.eqGains[i]}</span>
+                  <input type="range" min="-10" max="10" step="1" value="${state.eqGains[i]}" oninput="setEQ(${i}, this.value)" />
+                  <span>${lbl}</span>
                 </div>
               `).join("")}
             </div>
@@ -777,33 +781,97 @@
       }
     }
 
-    document.querySelectorAll(".nav button").forEach(b => b.addEventListener("click", () => { state.tab = b.dataset.tab; render(); }));
-    document.getElementById("openTarotBtn").onclick = () => { state.tab = "tarot"; render(); };
-    document.getElementById("openWrappedBtn").onclick = () => openWrapped(0);
+    function pickTarot(id) {
+      if (state.tarotPicked) return;
+      state.tarotPicked = id;
+      localStorage.setItem("aura_tarot_2027", id);
+      playTarotChime();
+      tg?.HapticFeedback?.notificationOccurred?.("success");
+      render();
+    }
+
+    function loginTG() {
+      state.user = tgUser || { first_name: "Aura User", username: "tg_member" };
+      localStorage.setItem("aura_user", JSON.stringify(state.user));
+      render();
+    }
+
+    function toggleHideAI() {
+      state.hideAI = !state.hideAI;
+      localStorage.setItem("aura_hide_ai", String(state.hideAI));
+      render();
+    }
+
+    function setEQ(i, val) {
+      state.eqGains[i] = Number(val);
+      localStorage.setItem("aura_eq", JSON.stringify(state.eqGains));
+      if (filters[i]) filters[i].gain.value = state.eqGains[i];
+      render();
+    }
+
+    // Wrapped Stories
+    const STORIES = [
+      { eye: "01 / 05 · Итоги 2026", big: `${state.minutes} мин`, txt: "Столько времени вы провели внутри тёмного потока Aura." },
+      { eye: "02 / 05 · Запуски", big: `${state.plays}`, txt: "Треков включено за год — от ночных сессий до утреннего фокуса." },
+      { eye: "03 / 05 · Избранное", big: `${state.favorites.size}`, txt: "Композиций сохранено в личной коллекции." },
+      { eye: "04 / 05 · Главная аура", big: "Velvet", txt: "Глубокий неон и матовое стекло — ваш главный саундтрек." },
+      { eye: "05 / 05 · Скоро", big: "Тотем", txt: "В следующем обновлении вас ждёт тотемное животное Aura." }
+    ];
+
+    function openWrapped() {
+      state.storyIndex = 0;
+      document.getElementById("wrappedModal").classList.add("open");
+      renderStory();
+    }
+    function renderStory() {
+      const s = STORIES[state.storyIndex];
+      document.getElementById("storyBars").innerHTML = STORIES.map((_, i) =>
+        `<div class="story-bar ${i < state.storyIndex ? "done" : ""}"><div style="width:${i === state.storyIndex ? "100%" : "0%"}"></div></div>`
+      ).join("");
+      document.getElementById("storySlide").innerHTML = `
+        <div class="eyebrow">${s.eye}</div>
+        <div class="story-giant">${s.big}</div>
+        <p style="color:var(--text);font-size:16px;line-height:1.5;margin:0;">${s.txt}</p>
+      `;
+    }
+
+    document.querySelectorAll(".nav button").forEach(b => b.addEventListener("click", () => setTab(b.dataset.tab)));
+    document.getElementById("openWrappedBtn").onclick = openWrapped;
     document.getElementById("closeWrappedBtn").onclick = () => document.getElementById("wrappedModal").classList.remove("open");
-    document.getElementById("prevSlideBtn").onclick = () => { state.storyIndex = (state.storyIndex + 3) % 4; renderStory(); };
-    document.getElementById("nextSlideBtn").onclick = () => { state.storyIndex = (state.storyIndex + 1) % 4; renderStory(); };
-    document.getElementById("shareStoryBtn").onclick = shareToStory;
+    document.getElementById("prevStoryBtn").onclick = () => { state.storyIndex = (state.storyIndex - 1 + STORIES.length) % STORIES.length; renderStory(); };
+    document.getElementById("nextStoryBtn").onclick = () => { state.storyIndex = (state.storyIndex + 1) % STORIES.length; renderStory(); };
+    document.getElementById("shareStoryBtn").onclick = () => {
+      const msg = `Мои Итоги года в Aura: ${state.minutes} мин, ${state.plays} запусков, аура Velvet.`;
+      if (tg?.shareToStory) tg.shareToStory("https://7-maker.github.io/aura-cover.png", { text: msg });
+      else if (tg?.switchInlineQuery) tg.switchInlineQuery(msg, ["users", "groups"]);
+      else alert(msg);
+    };
+    document.getElementById("openSettingsBtn").onclick = () => setTab("settings");
     document.getElementById("playBtn").onclick = togglePlay;
-    document.getElementById("prevBtn").onclick = () => playTrackById(TRACKS[(state.currentIndex - 1 + TRACKS.length) % TRACKS.length].id);
-    document.getElementById("nextBtn").onclick = () => playTrackById(TRACKS[(state.currentIndex + 1) % TRACKS.length].id);
+    document.getElementById("prevBtn").onclick = () => stepTrack(-1);
+    document.getElementById("nextBtn").onclick = () => stepTrack(1);
     document.getElementById("seekBar").oninput = e => {
       const p = Number(e.target.value);
       state.progress = p;
-      if (audio.duration && !Number.isNaN(audio.duration)) audio.currentTime = (p / 100) * audio.duration;
-      else state.simTime = (p / 100) * state.simDuration;
+      if (audio.duration) audio.currentTime = (p / 100) * audio.duration;
+      else state.simTime = (p / 100) * state.simDur;
     };
+    audio.addEventListener("ended", () => stepTrack(1));
 
     setInterval(() => {
       if (!state.isPlaying) return;
       if (audio.duration && !Number.isNaN(audio.duration)) state.progress = (audio.currentTime / audio.duration) * 100;
-      else { state.simTime = (state.simTime + 0.5) % state.simDuration; state.progress = (state.simTime / state.simDuration) * 100; }
+      else { state.simTime = (state.simTime + 0.5) % state.simDur; state.progress = (state.simTime / state.simDur) * 100; }
       document.getElementById("seekBar").value = state.progress;
     }, 500);
 
-    updatePlayer();
+    setAura("all");
+    updateDock();
     render();
-    loadAudiusStream();
+
+    loadAudius().then(list => {
+      if (list.length) { TRACKS = list; updateDock(); render(); }
+    });
   </script>
 </body>
 </html>
