@@ -3,213 +3,352 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Aura — Music Mini App</title>
+  <title>Aura — Neon Sound Studio</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
     :root {
-      --bg: #070811;
-      --text: #f5f7ff;
-      --muted: rgba(245, 247, 255, 0.62);
-      --glass: rgba(255, 255, 255, 0.07);
-      --glass-strong: rgba(255, 255, 255, 0.13);
-      --border: rgba(255, 255, 255, 0.18);
-      --accent: #38f8ff;
-      --accent-2: #b84dff;
-      --accent-3: #ff4ecd;
-      --radius-lg: 26px;
-      --radius-md: 18px;
+      --bg: #05060c;
+      --surface: rgba(255, 255, 255, 0.06);
+      --surface-strong: rgba(255, 255, 255, 0.12);
+      --surface-deep: rgba(9, 11, 22, 0.72);
+      --border: rgba(255, 255, 255, 0.16);
+      --border-hi: rgba(255, 255, 255, 0.28);
+      --text: #f4f7ff;
+      --muted: rgba(244, 247, 255, 0.58);
+      --neon-a: #00f5ff;
+      --neon-b: #a855f7;
+      --neon-c: #ff2e93;
+      --neon-d: #5effa8;
+      --radius-xl: 28px;
+      --radius-lg: 22px;
+      --radius-md: 16px;
+      --blur: blur(30px) saturate(185%);
+      --sidebar-w: 240px;
     }
 
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 
-    body {
+    html, body {
       margin: 0;
+      padding: 0;
       min-height: 100dvh;
-      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", sans-serif;
       background: var(--bg);
       color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", system-ui, sans-serif;
       overflow-x: hidden;
-      padding-bottom: 166px;
     }
 
-    .ambient {
+    /* Animated liquid neon background */
+    .bg-mesh {
       position: fixed;
       inset: 0;
-      pointer-events: none;
       z-index: 0;
       overflow: hidden;
+      pointer-events: none;
+      background:
+        radial-gradient(circle at 12% 10%, rgba(168, 85, 247, 0.26), transparent 42%),
+        radial-gradient(circle at 88% 18%, rgba(0, 245, 255, 0.22), transparent 40%),
+        radial-gradient(circle at 50% 88%, rgba(255, 46, 147, 0.18), transparent 46%),
+        #05060c;
     }
-    .blob {
+    .orb {
       position: absolute;
       border-radius: 50%;
-      filter: blur(72px);
-      opacity: 0.55;
-      transition: background 0.6s ease, transform 0.8s ease;
+      filter: blur(80px);
+      opacity: 0.48;
+      transition: background 0.7s ease, transform 1s ease;
+      animation: float 16s ease-in-out infinite alternate;
     }
-    .blob-1 { width: 300px; height: 300px; top: -80px; left: -60px; background: var(--accent-2); }
-    .blob-2 { width: 260px; height: 260px; top: 28%; right: -80px; background: var(--accent); }
-    .blob-3 { width: 280px; height: 280px; bottom: 10%; left: 15%; background: var(--accent-3); opacity: 0.35; }
+    .orb-1 { width: 360px; height: 360px; top: -110px; left: -90px; background: var(--neon-b); }
+    .orb-2 { width: 310px; height: 310px; top: 30%; right: -100px; background: var(--neon-a); animation-delay: -5s; }
+    .orb-3 { width: 330px; height: 330px; bottom: -90px; left: 25%; background: var(--neon-c); animation-delay: -9s; }
+    @keyframes float {
+      0% { transform: translate(0, 0) scale(1); }
+      100% { transform: translate(26px, -22px) scale(1.08); }
+    }
 
-    .app {
+    /* Adaptive shell */
+    .shell {
       position: relative;
       z-index: 1;
-      max-width: 520px;
+      display: grid;
+      grid-template-columns: 1fr;
+      min-height: 100dvh;
+      max-width: 1280px;
       margin: 0 auto;
-      padding: 18px 16px 24px;
     }
 
     .glass {
-      background: var(--glass);
-      backdrop-filter: blur(26px) saturate(170%);
-      -webkit-backdrop-filter: blur(26px) saturate(170%);
+      background: var(--surface);
+      backdrop-filter: var(--blur);
+      -webkit-backdrop-filter: var(--blur);
       border: 1px solid var(--border);
-      box-shadow: inset 0 1px 0 rgba(255,255,255,0.22), 0 18px 40px rgba(0,0,0,0.35);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.24),
+        inset 0 -1px 0 rgba(255, 255, 255, 0.04),
+        0 20px 44px rgba(0, 0, 0, 0.42);
     }
 
-    header {
+    /* Desktop sidebar */
+    .sidebar {
+      display: none;
+      position: sticky;
+      top: 0;
+      height: 100dvh;
+      padding: 22px 16px 120px;
+      flex-direction: column;
+      gap: 18px;
+    }
+    .side-nav {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .side-nav button {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      width: 100%;
+      padding: 12px 14px;
+      border: 1px solid transparent;
+      border-radius: 16px;
+      background: transparent;
+      color: var(--muted);
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.2s ease;
+      text-align: left;
+    }
+    .side-nav button:hover { color: var(--text); background: rgba(255,255,255,0.05); }
+    .side-nav button.active {
+      color: var(--text);
+      background: linear-gradient(135deg, rgba(0,245,255,0.16), rgba(168,85,247,0.18));
+      border-color: rgba(0,245,255,0.35);
+      box-shadow: 0 0 22px rgba(0,245,255,0.14);
+    }
+
+    /* Main content */
+    .main {
+      padding: 16px 16px 172px;
+      width: 100%;
+      max-width: 960px;
+      margin: 0 auto;
+    }
+
+    .topbar {
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 12px;
       margin-bottom: 14px;
-      gap: 10px;
     }
     .brand {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 11px;
       min-width: 0;
     }
-    .logo-ring {
-      width: 38px; height: 38px;
+    .logo {
+      width: 40px; height: 40px;
       border-radius: 14px;
-      background: linear-gradient(135deg, var(--accent), var(--accent-2), var(--accent-3));
       padding: 2px;
-      box-shadow: 0 0 22px rgba(56, 248, 255, 0.35);
+      background: linear-gradient(135deg, var(--neon-a), var(--neon-b), var(--neon-c));
+      box-shadow: 0 0 24px rgba(0, 245, 255, 0.35);
       flex: 0 0 auto;
     }
-    .logo-ring > div {
+    .logo-inner {
       width: 100%; height: 100%;
       border-radius: 12px;
-      background: #0b0d1a;
-      display: grid; place-items: center;
-      font-weight: 800; font-size: 16px; letter-spacing: -0.03em;
+      background: #070914;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 17px;
+      letter-spacing: -0.04em;
     }
-    h1 { margin: 0; font-size: 21px; letter-spacing: -0.02em; }
-    .sub { font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .brand h1 { margin: 0; font-size: 21px; letter-spacing: -0.03em; }
+    .brand .sub { font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-    .pill-status {
-      padding: 7px 12px;
-      border-radius: 999px;
-      font-size: 12px;
-      color: var(--accent);
-      border-color: rgba(56, 248, 255, 0.35);
-      white-space: nowrap;
-      flex: 0 0 auto;
-    }
-
-    .provider-bar {
+    .topbar-actions {
       display: flex;
       align-items: center;
-      justify-content: space-between;
       gap: 8px;
-      padding: 8px 12px;
-      border-radius: var(--radius-md);
-      margin-bottom: 12px;
-      font-size: 12px;
-      color: var(--muted);
+      flex: 0 0 auto;
     }
-    .provider-bar select {
-      background: rgba(11, 13, 26, 0.9);
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 5px 8px;
+    .pill {
+      padding: 8px 12px;
+      border-radius: 999px;
       font-size: 12px;
-      outline: 0;
+      font-weight: 600;
+      color: var(--neon-a);
+      border: 1px solid rgba(0, 245, 255, 0.32);
+      background: rgba(0, 245, 255, 0.08);
+      white-space: nowrap;
+    }
+    .avatar-btn {
+      width: 38px; height: 38px;
+      border-radius: 50%;
+      border: 1px solid var(--border-hi);
+      background: linear-gradient(135deg, rgba(0,245,255,0.28), rgba(255,46,147,0.32));
+      color: var(--text);
+      font-weight: 800;
+      font-size: 14px;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
     }
 
-    .aura-strip {
+    /* Aura chips */
+    .aura-row {
       display: flex;
       gap: 8px;
       overflow-x: auto;
-      padding-bottom: 4px;
-      margin-bottom: 16px;
+      padding: 2px 0 8px;
+      margin-bottom: 12px;
       scrollbar-width: none;
     }
-    .aura-strip::-webkit-scrollbar { display: none; }
-    .aura-chip {
+    .aura-row::-webkit-scrollbar { display: none; }
+    .chip {
       flex: 0 0 auto;
       padding: 9px 14px;
       border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
       font-size: 13px;
       font-weight: 600;
-      color: var(--text);
       cursor: pointer;
-      border: 1px solid var(--border);
-      background: var(--glass);
-      transition: 0.25s ease;
+      transition: 0.22s ease;
     }
-    .aura-chip.active {
-      background: linear-gradient(135deg, rgba(56,248,255,0.25), rgba(184,77,255,0.28));
-      border-color: var(--accent);
-      box-shadow: 0 0 18px rgba(56, 248, 255, 0.25);
+    .chip.active {
+      background: linear-gradient(135deg, rgba(0,245,255,0.22), rgba(168,85,247,0.28));
+      border-color: var(--neon-a);
+      box-shadow: 0 0 18px rgba(0,245,255,0.24);
     }
 
-    .section-title {
-      margin: 18px 0 10px;
-      font-size: 15px;
-      font-weight: 700;
-      letter-spacing: -0.01em;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-    }
-    .section-note {
-      font-size: 11px;
-      color: var(--muted);
-      font-weight: 500;
-    }
-
+    /* Cards & Grids */
     .hero {
-      border-radius: var(--radius-lg);
-      padding: 20px;
+      border-radius: var(--radius-xl);
+      padding: 22px;
       margin-bottom: 16px;
       position: relative;
       overflow: hidden;
     }
-    .hero-tag {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
+    .hero::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 90% 10%, rgba(0,245,255,0.16), transparent 45%);
+      pointer-events: none;
+    }
+    .eyebrow {
       font-size: 11px;
       text-transform: uppercase;
-      letter-spacing: 0.08em;
-      color: var(--accent);
+      letter-spacing: 0.1em;
+      color: var(--neon-a);
+      font-weight: 700;
       margin-bottom: 8px;
     }
-    .hero h2 { margin: 0 0 6px; font-size: 24px; letter-spacing: -0.02em; }
-    .hero p { margin: 0 0 16px; color: var(--muted); font-size: 14px; line-height: 1.4; }
+    .hero h2 { margin: 0 0 6px; font-size: clamp(22px, 4vw, 30px); letter-spacing: -0.03em; }
+    .hero p { margin: 0 0 18px; color: var(--muted); font-size: 14px; line-height: 1.45; max-width: 560px; }
+
+    .btn-row { display: flex; flex-wrap: wrap; gap: 10px; }
     .btn-neon {
       border: 0;
-      border-radius: 16px;
+      border-radius: 15px;
       padding: 12px 18px;
-      font-weight: 700;
       font-size: 14px;
-      color: #060710;
-      background: linear-gradient(90deg, var(--accent), #8cfbff, var(--accent-3));
+      font-weight: 700;
+      color: #050711;
+      background: linear-gradient(90deg, var(--neon-a), #95fcff, var(--neon-c));
+      box-shadow: 0 0 24px rgba(0, 245, 255, 0.3);
       cursor: pointer;
-      box-shadow: 0 0 24px rgba(56, 248, 255, 0.35);
+    }
+    .btn-ghost {
+      border: 1px solid var(--border-hi);
+      border-radius: 15px;
+      padding: 12px 16px;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text);
+      background: rgba(255,255,255,0.06);
+      cursor: pointer;
     }
 
-    .search-box {
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin: 18px 0 10px;
+    }
+    .section-head h3 { margin: 0; font-size: 16px; letter-spacing: -0.01em; }
+    .section-head span { font-size: 12px; color: var(--muted); }
+
+    /* Track cards */
+    .track-list {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+    .track {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 12px;
+      border-radius: var(--radius-md);
+      cursor: pointer;
+      transition: transform 0.14s ease, border-color 0.2s ease, background 0.2s ease;
+    }
+    .track:hover { background: var(--surface-strong); }
+    .track:active { transform: scale(0.988); }
+    .track.playing { border-color: var(--neon-a); box-shadow: 0 0 18px rgba(0,245,255,0.18); }
+    .track.star { border-color: rgba(255, 46, 147, 0.32); }
+    .cover {
+      width: 48px; height: 48px;
+      border-radius: 14px;
+      flex: 0 0 auto;
+      display: grid; place-items: center;
+      font-weight: 800; font-size: 15px;
+      color: #060812;
+    }
+    .meta { flex: 1; min-width: 0; }
+    .title { font-size: 14.5px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .artist { font-size: 12px; color: var(--muted); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .badge-ext {
+      font-size: 11px;
+      padding: 4px 9px;
+      border-radius: 999px;
+      color: #ff99cc;
+      border: 1px solid rgba(255, 46, 147, 0.45);
+      background: rgba(255, 46, 147, 0.12);
+      flex: 0 0 auto;
+    }
+    .icon-btn {
+      background: transparent;
+      border: 0;
+      color: var(--text);
+      font-size: 18px;
+      padding: 6px;
+      cursor: pointer;
+    }
+    .icon-btn.liked { color: var(--neon-c); text-shadow: 0 0 12px rgba(255,46,147,0.8); }
+
+    /* Search */
+    .search-bar {
       display: flex;
       align-items: center;
       gap: 10px;
-      border-radius: var(--radius-md);
       padding: 12px 14px;
-      margin-bottom: 14px;
+      border-radius: var(--radius-lg);
+      margin-bottom: 12px;
     }
-    .search-box input {
+    .search-bar input {
       width: 100%;
       background: transparent;
       border: 0;
@@ -217,141 +356,298 @@
       color: var(--text);
       font-size: 15px;
     }
-    .search-box input::placeholder { color: var(--muted); }
+    .search-bar input::placeholder { color: var(--muted); }
 
-    .track-list { display: flex; flex-direction: column; gap: 10px; }
-    .track {
+    /* Equalizer */
+    .eq-panel {
+      border-radius: var(--radius-xl);
+      padding: 20px;
+    }
+    .eq-presets {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 12px 0 18px;
+    }
+    .eq-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 10px;
+      align-items: end;
+      padding: 16px 10px 10px;
+      border-radius: var(--radius-lg);
+      background: rgba(0, 0, 0, 0.28);
+      border: 1px solid rgba(255,255,255,0.08);
+    }
+    .eq-band {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+    .eq-val {
+      font-size: 11px;
+      color: var(--neon-a);
+      font-weight: 700;
+      min-width: 34px;
+      text-align: center;
+    }
+    .eq-slider-wrap {
+      height: 150px;
       display: flex;
       align-items: center;
-      gap: 12px;
-      padding: 11px 12px;
-      border-radius: var(--radius-md);
-      cursor: pointer;
-      transition: transform 0.15s ease, border-color 0.2s ease;
+      justify-content: center;
     }
-    .track:active { transform: scale(0.985); }
-    .track.playing { border-color: var(--accent); box-shadow: 0 0 18px rgba(56, 248, 255, 0.18); }
-    .track.star { border-color: rgba(255, 78, 205, 0.32); }
-    .cover {
-      width: 48px; height: 48px;
-      border-radius: 14px;
-      flex: 0 0 auto;
-      display: grid; place-items: center;
-      font-weight: 800; font-size: 15px;
-      color: #080914;
-    }
-    .meta { flex: 1; min-width: 0; }
-    .title { font-weight: 600; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .artist { font-size: 12px; color: var(--muted); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .badge-ext {
-      font-size: 11px;
-      padding: 5px 9px;
+    input[type="range"].eq-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 136px;
+      height: 6px;
       border-radius: 999px;
-      border: 1px solid rgba(255, 78, 205, 0.45);
-      color: #ff9be2;
-      background: rgba(255, 78, 205, 0.12);
-      flex: 0 0 auto;
+      background: linear-gradient(90deg, rgba(255,255,255,0.16), rgba(0,245,255,0.45));
+      transform: rotate(-90deg);
+      outline: none;
     }
-    .icon-btn {
-      background: transparent; border: 0; color: var(--text);
-      font-size: 19px; cursor: pointer; padding: 6px;
+    input[type="range"].eq-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 18px; height: 18px;
+      border-radius: 50%;
+      background: #fff;
+      border: 2px solid var(--neon-a);
+      box-shadow: 0 0 14px rgba(0, 245, 255, 0.8);
+      cursor: pointer;
     }
-    .icon-btn.liked { color: var(--accent-3); text-shadow: 0 0 12px rgba(255, 78, 205, 0.7); }
+    .eq-freq { font-size: 11px; color: var(--muted); font-weight: 600; }
 
-    .wrapped-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 12px;
+    .viz {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 5px;
+      height: 44px;
       margin-bottom: 14px;
     }
-    .stat-card { border-radius: var(--radius-md); padding: 16px; }
-    .stat-val {
-      font-size: 24px; font-weight: 800;
-      background: linear-gradient(90deg, var(--accent), var(--accent-3));
-      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    .viz span {
+      flex: 1;
+      height: 22%;
+      border-radius: 999px;
+      background: linear-gradient(180deg, var(--neon-a), var(--neon-b), var(--neon-c));
+      transition: height 0.18s ease;
+    }
+
+    /* Profile / Account */
+    .profile-hero {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding: 20px;
+      border-radius: var(--radius-xl);
+      margin-bottom: 14px;
+    }
+    .profile-avatar {
+      width: 64px; height: 64px;
+      border-radius: 20px;
+      background: linear-gradient(135deg, var(--neon-a), var(--neon-b), var(--neon-c));
+      display: grid;
+      place-items: center;
+      font-size: 26px;
+      font-weight: 800;
+      color: #060812;
+      flex: 0 0 auto;
+    }
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .stat-card {
+      border-radius: var(--radius-lg);
+      padding: 16px;
+    }
+    .stat-num {
+      font-size: 24px;
+      font-weight: 800;
+      background: linear-gradient(90deg, var(--neon-a), var(--neon-c));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
     }
     .stat-lbl { font-size: 12px; color: var(--muted); margin-top: 4px; }
 
+    .setting-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 16px;
+      border-radius: var(--radius-md);
+      margin-bottom: 8px;
+    }
+    .setting-row select {
+      background: #0b0e1e;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 7px 10px;
+      font-size: 13px;
+      outline: none;
+    }
+    .toggle {
+      position: relative;
+      width: 44px; height: 24px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.16);
+      border: 1px solid var(--border);
+      cursor: pointer;
+      transition: 0.2s ease;
+      flex: 0 0 auto;
+    }
+    .toggle::after {
+      content: "";
+      position: absolute;
+      top: 2px; left: 2px;
+      width: 18px; height: 18px;
+      border-radius: 50%;
+      background: #fff;
+      transition: 0.2s ease;
+    }
+    .toggle.on {
+      background: linear-gradient(90deg, var(--neon-a), var(--neon-b));
+      border-color: transparent;
+    }
+    .toggle.on::after { transform: translateX(20px); }
+
+    /* Player Dock */
     .player-dock {
       position: fixed;
-      left: 12px; right: 12px; bottom: 76px;
-      max-width: 496px; margin: 0 auto;
-      border-radius: 22px;
+      left: 12px; right: 12px; bottom: 78px;
+      max-width: 920px;
+      margin: 0 auto;
+      border-radius: 24px;
       padding: 10px 14px;
-      z-index: 20;
+      z-index: 30;
     }
-    .player-row { display: flex; align-items: center; gap: 12px; }
+    .player-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
     .progress {
-      height: 3px; border-radius: 999px;
+      height: 3px;
+      border-radius: 999px;
       background: rgba(255,255,255,0.14);
-      margin-top: 9px; overflow: hidden;
+      margin-top: 9px;
+      overflow: hidden;
     }
     .progress > div {
-      height: 100%; width: 0%;
-      background: linear-gradient(90deg, var(--accent), var(--accent-3));
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--neon-a), var(--neon-c));
       transition: width 0.25s linear;
     }
 
-    .nav {
+    /* Mobile bottom nav */
+    .bottom-nav {
       position: fixed;
       left: 12px; right: 12px; bottom: 12px;
-      max-width: 496px; margin: 0 auto;
-      display: grid; grid-template-columns: repeat(4, 1fr);
+      max-width: 920px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
       padding: 6px;
       border-radius: 22px;
-      z-index: 20;
+      z-index: 30;
     }
-    .nav button {
-      background: transparent; border: 0; color: var(--muted);
-      padding: 8px 4px; border-radius: 16px;
-      font-size: 11px; font-weight: 600; cursor: pointer;
+    .bottom-nav button {
+      background: transparent;
+      border: 0;
+      color: var(--muted);
+      padding: 8px 2px;
+      border-radius: 16px;
+      font-size: 10.5px;
+      font-weight: 600;
+      cursor: pointer;
     }
-    .nav button.active {
+    .bottom-nav button.active {
       color: var(--text);
-      background: var(--glass-strong);
-      box-shadow: inset 0 1px 0 rgba(255,255,255,0.25);
+      background: var(--surface-strong);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.22);
+    }
+
+    /* Adaptive Desktop / Tablet */
+    @media (min-width: 720px) {
+      .track-list { grid-template-columns: repeat(2, 1fr); }
+      .stats-grid { grid-template-columns: repeat(4, 1fr); }
+      .grid-2 { grid-template-columns: 1.15fr 0.85fr; }
+    }
+    @media (min-width: 960px) {
+      .shell { grid-template-columns: var(--sidebar-w) 1fr; gap: 8px; }
+      .sidebar { display: flex; }
+      .bottom-nav { display: none; }
+      .main { padding: 24px 28px 128px; }
+      .player-dock {
+        left: calc(50% - 640px + var(--sidebar-w) + 28px);
+        right: auto;
+        width: min(920px, calc(100vw - var(--sidebar-w) - 56px));
+        bottom: 16px;
+      }
     }
   </style>
 </head>
 <body>
-  <div class="ambient">
-    <div class="blob blob-1" id="blob1"></div>
-    <div class="blob blob-2" id="blob2"></div>
-    <div class="blob blob-3" id="blob3"></div>
+  <div class="bg-mesh">
+    <div class="orb orb-1" id="orb1"></div>
+    <div class="orb orb-2" id="orb2"></div>
+    <div class="orb orb-3" id="orb3"></div>
   </div>
 
-  <div class="app">
-    <header>
+  <div class="shell">
+    <aside class="sidebar">
       <div class="brand">
-        <div class="logo-ring"><div>A</div></div>
+        <div class="logo"><div class="logo-inner">A</div></div>
         <div>
           <h1>Aura</h1>
-          <div class="sub" id="userGreeting">Neon Sound &amp; Mood Stream</div>
+          <div class="sub">Liquid Sound Studio</div>
         </div>
       </div>
-      <div class="glass pill-status" id="auraBadge">● Все</div>
-    </header>
 
-    <div class="glass provider-bar">
-      <span>Плеер для звёзд (лейблы):</span>
-      <select id="providerSelect">
-        <option value="spotify">Spotify</option>
-        <option value="apple">Apple Music</option>
-        <option value="ytm">YouTube Music</option>
-      </select>
-    </div>
+      <nav class="side-nav" id="sideNav">
+        <button class="active" data-tab="home">✦ Главная</button>
+        <button data-tab="search">🔍 Поиск</button>
+        <button data-tab="eq">🎛 Эквалайзер</button>
+        <button data-tab="favorites">♥ Избранное</button>
+        <button data-tab="profile">👤 Кабинет</button>
+      </nav>
+    </aside>
 
-    <div class="aura-strip" id="auraStrip"></div>
-    <main id="view"></main>
+    <main class="main">
+      <header class="topbar">
+        <div class="brand">
+          <div class="logo"><div class="logo-inner">A</div></div>
+          <div>
+            <h1>Aura</h1>
+            <div class="sub" id="userGreeting">Neon Sound &amp; Mood Stream</div>
+          </div>
+        </div>
+        <div class="topbar-actions">
+          <div class="pill" id="auraBadge">● Все</div>
+          <button class="avatar-btn" id="avatarBtn" title="Личный кабинет">A</button>
+        </div>
+      </header>
+
+      <div class="aura-row" id="auraRow"></div>
+      <section id="view"></section>
+    </main>
   </div>
 
   <div class="glass player-dock">
     <div class="player-row">
-      <div class="cover" id="playerCover" style="background:linear-gradient(135deg,#38f8ff,#b84dff)">♪</div>
+      <div class="cover" id="playerCover" style="background:linear-gradient(135deg,#00f5ff,#a855f7)">♪</div>
       <div class="meta">
         <div class="title" id="playerTitle">Выберите трек</div>
         <div class="artist" id="playerArtist">Онлайн-стриминг Aura</div>
       </div>
+      <button class="icon-btn" id="eqShortcut" title="Эквалайзер">🎛</button>
       <button class="icon-btn" id="prevBtn" aria-label="Prev">⏮</button>
       <button class="icon-btn" id="playBtn" aria-label="Play">▶</button>
       <button class="icon-btn" id="nextBtn" aria-label="Next">⏭</button>
@@ -359,76 +655,99 @@
     <div class="progress"><div id="progressBar"></div></div>
   </div>
 
-  <nav class="glass nav">
-    <button class="active" data-tab="home">Плейлист</button>
+  <nav class="glass bottom-nav" id="bottomNav">
+    <button class="active" data-tab="home">Главная</button>
     <button data-tab="search">Поиск</button>
+    <button data-tab="eq">Эквалайзер</button>
     <button data-tab="favorites">Избранное</button>
-    <button data-tab="wrapped">Итоги года</button>
+    <button data-tab="profile">Кабинет</button>
   </nav>
 
   <audio id="audio" crossorigin="anonymous"></audio>
 
   <script>
     const tg = window.Telegram?.WebApp;
+    let tgUser = { first_name: "Гость", username: "aura_listener", id: "local" };
     if (tg) {
       try {
         tg.ready();
         tg.expand();
-        const u = tg.initDataUnsafe?.user;
-        if (u?.first_name) {
-          document.getElementById("userGreeting").textContent = `Привет, ${u.first_name} · Aura Stream`;
+        if (tg.initDataUnsafe?.user) {
+          tgUser = { ...tgUser, ...tg.initDataUnsafe.user };
         }
       } catch {}
     }
 
+    document.getElementById("userGreeting").textContent = `Привет, ${tgUser.first_name} · Aura`;
+    document.getElementById("avatarBtn").textContent = (tgUser.first_name || "A").slice(0, 1).toUpperCase();
+
     const AURAS = [
-      { id: "all", label: "✨ Все", c1: "#b84dff", c2: "#38f8ff", c3: "#ff4ecd" },
-      { id: "cyber", label: "⚡ Cyber Dusk", c1: "#38f8ff", c2: "#6366f1", c3: "#ff4ecd" },
-      { id: "focus", label: "🧊 Glass Focus", c1: "#22d3ee", c2: "#818cf8", c3: "#38f8ff" },
-      { id: "velvet", label: "💜 Velvet Night", c1: "#c026d3", c2: "#7c3aed", c3: "#f43f5e" }
+      { id: "all", label: "✨ Все", c1: "#a855f7", c2: "#00f5ff", c3: "#ff2e93" },
+      { id: "cyber", label: "⚡ Cyber Dusk", c1: "#00f5ff", c2: "#6366f1", c3: "#ff2e93" },
+      { id: "focus", label: "🧊 Glass Focus", c1: "#22d3ee", c2: "#818cf8", c3: "#5effa8" },
+      { id: "velvet", label: "💜 Velvet Night", c1: "#c026d3", c2: "#7c3aed", c3: "#ff2e93" }
     ];
 
     const STAR_PICKS = [
-      { id: "star-gaga", title: "Lady Gaga — Top Tracks", artist: "Lady Gaga", aura: "cyber", grad: "linear-gradient(135deg,#ff4ecd,#38f8ff)", isStar: true },
-      { id: "star-weeknd", title: "The Weeknd — Night Mix", artist: "The Weeknd", aura: "velvet", grad: "linear-gradient(135deg,#b84dff,#ff4ecd)", isStar: true },
+      { id: "star-gaga", title: "Lady Gaga — Top Tracks", artist: "Lady Gaga", aura: "cyber", grad: "linear-gradient(135deg,#ff2e93,#00f5ff)", isStar: true },
+      { id: "star-weeknd", title: "The Weeknd — Night Mix", artist: "The Weeknd", aura: "velvet", grad: "linear-gradient(135deg,#a855f7,#ff2e93)", isStar: true },
       { id: "star-billie", title: "Billie Eilish — Essentials", artist: "Billie Eilish", aura: "focus", grad: "linear-gradient(135deg,#22d3ee,#6366f1)", isStar: true },
-      { id: "star-taylor", title: "Taylor Swift — Pop Aura", artist: "Taylor Swift", aura: "cyber", grad: "linear-gradient(135deg,#f43f5e,#38f8ff)", isStar: true },
-      { id: "star-daft", title: "Daft Punk — Synth Legacy", artist: "Daft Punk", aura: "cyber", grad: "linear-gradient(135deg,#38f8ff,#a855f7)", isStar: true }
+      { id: "star-taylor", title: "Taylor Swift — Pop Aura", artist: "Taylor Swift", aura: "cyber", grad: "linear-gradient(135deg,#f43f5e,#00f5ff)", isStar: true },
+      { id: "star-daft", title: "Daft Punk — Synth Legacy", artist: "Daft Punk", aura: "cyber", grad: "linear-gradient(135deg,#00f5ff,#a855f7)", isStar: true }
     ];
 
     const FALLBACK_TRACKS = [
-      { id: "1", title: "Glass Horizon", artist: "Kairo Pulse", aura: "cyber", freq: 220, grad: "linear-gradient(135deg,#38f8ff,#6366f1)", url: "" },
-      { id: "2", title: "Neon Rain (Edit)", artist: "Mira & Void", aura: "velvet", freq: 196, grad: "linear-gradient(135deg,#ff4ecd,#7c3aed)", url: "" },
-      { id: "3", title: "Subzero Refraction", artist: "Nordic Synth", aura: "focus", freq: 261.6, grad: "linear-gradient(135deg,#22d3ee,#38f8ff)", url: "" },
-      { id: "4", title: "Afterglow 2026", artist: "Velvet Echo", aura: "cyber", freq: 293.6, grad: "linear-gradient(135deg,#a855f7,#ff4ecd)", url: "" },
-      { id: "5", title: "Lucid Drift", artist: "Sora Tape", aura: "focus", freq: 329.6, grad: "linear-gradient(135deg,#38f8ff,#10b981)", url: "" }
+      { id: "1", title: "Glass Horizon", artist: "Kairo Pulse", aura: "cyber", freq: 220, grad: "linear-gradient(135deg,#00f5ff,#6366f1)", url: "" },
+      { id: "2", title: "Neon Rain (Edit)", artist: "Mira & Void", aura: "velvet", freq: 196, grad: "linear-gradient(135deg,#ff2e93,#7c3aed)", url: "" },
+      { id: "3", title: "Subzero Refraction", artist: "Nordic Synth", aura: "focus", freq: 261.6, grad: "linear-gradient(135deg,#22d3ee,#5effa8)", url: "" },
+      { id: "4", title: "Afterglow 2026", artist: "Velvet Echo", aura: "cyber", freq: 293.6, grad: "linear-gradient(135deg,#a855f7,#ff2e93)", url: "" },
+      { id: "5", title: "Lucid Drift", artist: "Sora Tape", aura: "focus", freq: 329.6, grad: "linear-gradient(135deg,#00f5ff,#10b981)", url: "" }
     ];
+
+    const EQ_BANDS = [
+      { freq: 60, label: "60Hz", type: "lowshelf" },
+      { freq: 230, label: "230Hz", type: "peaking" },
+      { freq: 910, label: "910Hz", type: "peaking" },
+      { freq: 3600, label: "3.6kHz", type: "peaking" },
+      { freq: 14000, label: "14kHz", type: "highshelf" }
+    ];
+
+    const EQ_PRESETS = {
+      flat: { name: "Flat", gains: [0, 0, 0, 0, 0] },
+      bass: { name: "Bass Boost", gains: [8, 5, 0, 1, 2] },
+      neon: { name: "Neon Club", gains: [6, 2, -1, 4, 6] },
+      vocal: { name: "Vocal", gains: [-2, 1, 5, 4, 1] },
+      night: { name: "Night Glass", gains: [3, 1, -2, 2, 4] }
+    };
 
     let TRACKS = [...FALLBACK_TRACKS];
     let catalogSource = "Demo Mix";
 
-    function loadSavedFavorites() {
+    function safeJSON(key, fallback) {
       try {
-        const raw = JSON.parse(localStorage.getItem("aura_favs") || '["1","star-gaga"]');
-        return new Set(Array.isArray(raw) ? raw.map(String) : ["1", "star-gaga"]);
-      } catch {
-        return new Set(["1", "star-gaga"]);
-      }
+        const val = JSON.parse(localStorage.getItem(key) || "null");
+        return val ?? fallback;
+      } catch { return fallback; }
     }
 
     let state = {
       tab: "home",
       aura: "all",
-      provider: localStorage.getItem("aura_provider") || "spotify",
       query: "",
+      provider: localStorage.getItem("aura_provider") || "spotify",
+      quality: localStorage.getItem("aura_quality") || "high",
+      autoplay: localStorage.getItem("aura_autoplay") !== "false",
+      eqPreset: localStorage.getItem("aura_eq_preset") || "neon",
+      eqGains: safeJSON("aura_eq_gains", [6, 2, -1, 4, 6]),
+      plays: Number(localStorage.getItem("aura_plays") || 12),
       currentIndex: 0,
       isPlaying: false,
       progress: 0,
-      favorites: loadSavedFavorites()
+      favorites: new Set((safeJSON("aura_favs", ["1", "star-gaga"]) || []).map(String))
     };
 
-    function escapeHtml(value = "") {
-      return String(value)
+    function escapeHtml(v = "") {
+      return String(v)
         .replace(/&/g, "&amp;")
         .replace(/</g, "&lt;")
         .replace(/>/g, "&gt;")
@@ -448,13 +767,79 @@
       else window.open(url, "_blank", "noopener,noreferrer");
     }
 
+    // Web Audio API + real EQ filter chain
+    const audio = document.getElementById("audio");
+    let audioCtx = null;
+    let sourceNode = null;
+    let eqFilters = [];
+    let synthOsc = null;
+    let synthGain = null;
+
+    function ensureAudioGraph() {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return null;
+      if (!audioCtx) {
+        audioCtx = new Ctx();
+        eqFilters = EQ_BANDS.map((b, i) => {
+          const f = audioCtx.createBiquadFilter();
+          f.type = b.type;
+          f.frequency.value = b.freq;
+          f.gain.value = Number(state.eqGains[i] || 0);
+          return f;
+        });
+        for (let i = 0; i < eqFilters.length - 1; i++) {
+          eqFilters[i].connect(eqFilters[i + 1]);
+        }
+        eqFilters[eqFilters.length - 1].connect(audioCtx.destination);
+      }
+      if (audioCtx.state === "suspended") {
+        audioCtx.resume().catch(() => {});
+      }
+      if (!sourceNode) {
+        try {
+          sourceNode = audioCtx.createMediaElementSource(audio);
+          sourceNode.connect(eqFilters[0]);
+        } catch {}
+      }
+      return audioCtx;
+    }
+
+    function applyEqGains() {
+      eqFilters.forEach((f, i) => {
+        f.gain.value = Number(state.eqGains[i] || 0);
+      });
+      try { localStorage.setItem("aura_eq_gains", JSON.stringify(state.eqGains)); } catch {}
+    }
+
+    function startSynth(freq) {
+      stopSynth();
+      const ctx = ensureAudioGraph();
+      if (!ctx) return;
+      try {
+        synthOsc = ctx.createOscillator();
+        synthGain = ctx.createGain();
+        synthOsc.type = "triangle";
+        synthOsc.frequency.value = freq || 220;
+        synthGain.gain.value = 0.035;
+        synthOsc.connect(synthGain);
+        synthGain.connect(eqFilters[0]);
+        synthOsc.start();
+      } catch {}
+    }
+
+    function stopSynth() {
+      if (synthOsc) {
+        try { synthOsc.stop(); synthOsc.disconnect(); } catch {}
+        synthOsc = null;
+      }
+    }
+
     async function getAudiusHost() {
       try {
         const res = await fetch("https://api.audius.co");
         if (!res.ok) throw new Error("host");
         const json = await res.json();
-        const hosts = json?.data || [];
-        return hosts[0] || "https://discoveryprovider.audius.co";
+        return json?.data?.[0] || "https://discoveryprovider.audius.co";
       } catch {
         return "https://discoveryprovider.audius.co";
       }
@@ -472,58 +857,36 @@
       const appName = "AuraMiniApp";
       const endpoint = query
         ? `${host}/v1/tracks/search?query=${encodeURIComponent(query)}&app_name=${appName}`
-        : `${host}/v1/tracks/trending?limit=25&app_name=${appName}`;
-
+        : `${host}/v1/tracks/trending?limit=24&app_name=${appName}`;
       const res = await fetch(endpoint);
       if (!res.ok) throw new Error("catalog");
       const json = await res.json();
       const list = Array.isArray(json?.data) ? json.data : [];
-
-      return list
-        .filter(t => t && t.id)
-        .map((t, i) => ({
-          id: String(t.id),
-          title: t.title || "Untitled",
-          artist: t.user?.name || "Audius Artist",
-          aura: mapAuraByGenre(t.genre),
-          freq: 220 + (i % 5) * 32,
-          grad: "linear-gradient(135deg,#38f8ff,#b84dff,#ff4ecd)",
-          url: `${host}/v1/tracks/${t.id}/stream?app_name=${appName}`
-        }));
+      return list.filter(t => t && t.id).map((t, i) => ({
+        id: String(t.id),
+        title: t.title || "Untitled",
+        artist: t.user?.name || "Audius Artist",
+        aura: mapAuraByGenre(t.genre),
+        freq: 220 + (i % 5) * 32,
+        grad: "linear-gradient(135deg,#00f5ff,#a855f7,#ff2e93)",
+        url: `${host}/v1/tracks/${t.id}/stream?app_name=${appName}`
+      }));
     }
 
-    let audioCtx, osc, gain;
-    function startSynth(freq) {
-      stopSynth();
-      const Ctx = window.AudioContext || window.webkitAudioContext;
-      if (!Ctx) return;
-      try {
-        audioCtx = audioCtx || new Ctx();
-        osc = audioCtx.createOscillator();
-        gain = audioCtx.createGain();
-        osc.type = "sine";
-        osc.frequency.value = freq;
-        gain.gain.value = 0.03;
-        osc.connect(gain);
-        gain.connect(audioCtx.destination);
-        osc.start();
-      } catch {}
+    function setTab(tab) {
+      state.tab = tab;
+      document.querySelectorAll("[data-tab]").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.tab === tab);
+      });
+      safeRender();
     }
-    function stopSynth() {
-      if (osc) {
-        try { osc.stop(); osc.disconnect(); } catch {}
-        osc = null;
-      }
-    }
-
-    const audio = document.getElementById("audio");
 
     function setAura(id) {
       state.aura = id;
       const a = AURAS.find(x => x.id === id) || AURAS[0];
-      document.getElementById("blob1").style.background = a.c1;
-      document.getElementById("blob2").style.background = a.c2;
-      document.getElementById("blob3").style.background = a.c3;
+      document.getElementById("orb1").style.background = a.c1;
+      document.getElementById("orb2").style.background = a.c2;
+      document.getElementById("orb3").style.background = a.c3;
       document.getElementById("auraBadge").textContent = `● ${a.label.replace(/^[^\s]+\s*/, "")}`;
       safeRender();
     }
@@ -533,19 +896,20 @@
       const key = String(id);
       if (state.favorites.has(key)) state.favorites.delete(key);
       else state.favorites.add(key);
-      try {
-        localStorage.setItem("aura_favs", JSON.stringify([...state.favorites]));
-      } catch {}
+      try { localStorage.setItem("aura_favs", JSON.stringify([...state.favorites])); } catch {}
       tg?.HapticFeedback?.impactOccurred?.("light");
       safeRender();
     }
 
     function playTrack(index) {
       if (!TRACKS.length) return;
+      ensureAudioGraph();
       state.currentIndex = ((index % TRACKS.length) + TRACKS.length) % TRACKS.length;
       const t = TRACKS[state.currentIndex];
       state.isPlaying = true;
       state.progress = 0;
+      state.plays += 1;
+      try { localStorage.setItem("aura_plays", String(state.plays)); } catch {}
 
       if (t.url) {
         stopSynth();
@@ -561,6 +925,7 @@
     }
 
     function togglePlay() {
+      ensureAudioGraph();
       const t = TRACKS[state.currentIndex] || FALLBACK_TRACKS[0];
       if (state.isPlaying) {
         state.isPlaying = false;
@@ -582,27 +947,10 @@
       document.getElementById("playBtn").textContent = state.isPlaying ? "⏸" : "▶";
     }
 
-    function renderAuraStrip() {
-      const el = document.getElementById("auraStrip");
-      el.innerHTML = AURAS.map(a => `
-        <button class="aura-chip ${state.aura === a.id ? "active" : ""}" onclick="setAura('${a.id}')">${a.label}</button>
-      `).join("");
-    }
-
-    function starRowHTML(s) {
-      const isLiked = state.favorites.has(String(s.id));
-      const url = buildStarUrl(s.artist, s.title);
-      return `
-        <div class="glass track star" onclick="openExternal('${escapeHtml(url)}')">
-          <div class="cover" style="background:${s.grad}">★</div>
-          <div class="meta">
-            <div class="title">${escapeHtml(s.title)}</div>
-            <div class="artist">${escapeHtml(s.artist)} · #${escapeHtml(s.aura)}</div>
-          </div>
-          <span class="badge-ext">Открыть</span>
-          <button class="icon-btn ${isLiked ? "liked" : ""}" onclick="toggleFav('${escapeHtml(s.id)}', event)">♥</button>
-        </div>
-      `;
+    function renderAuraRow() {
+      document.getElementById("auraRow").innerHTML = AURAS.map(a =>
+        `<button class="chip ${state.aura === a.id ? "active" : ""}" onclick="setAura('${a.id}')">${a.label}</button>`
+      ).join("");
     }
 
     function trackRowHTML(t) {
@@ -621,79 +969,79 @@
       `;
     }
 
+    function starRowHTML(s) {
+      const isLiked = state.favorites.has(String(s.id));
+      const url = buildStarUrl(s.artist, s.title);
+      return `
+        <div class="glass track star" onclick="openExternal('${escapeHtml(url)}')">
+          <div class="cover" style="background:${s.grad}">★</div>
+          <div class="meta">
+            <div class="title">${escapeHtml(s.title)}</div>
+            <div class="artist">${escapeHtml(s.artist)} · #${escapeHtml(s.aura)}</div>
+          </div>
+          <span class="badge-ext">Открыть</span>
+          <button class="icon-btn ${isLiked ? "liked" : ""}" onclick="toggleFav('${escapeHtml(s.id)}', event)">♥</button>
+        </div>
+      `;
+    }
+
     let searchTimer = null;
     let isSearching = false;
 
     function renderView() {
       const view = document.getElementById("view");
-      const filteredTracks = state.aura === "all"
-        ? TRACKS
-        : TRACKS.filter(t => t.aura === state.aura);
-      const filteredStars = state.aura === "all"
-        ? STAR_PICKS
-        : STAR_PICKS.filter(s => s.aura === state.aura);
+      const filteredTracks = state.aura === "all" ? TRACKS : TRACKS.filter(t => t.aura === state.aura);
+      const filteredStars = state.aura === "all" ? STAR_PICKS : STAR_PICKS.filter(s => s.aura === state.aura);
 
       if (state.tab === "home") {
         const list = filteredTracks.length ? filteredTracks : TRACKS;
         view.innerHTML = `
           <section class="glass hero">
-            <div class="hero-tag">⚡ Плейлист дня · ${escapeHtml(catalogSource)}</div>
+            <div class="eyebrow">⚡ Плейлист дня · ${escapeHtml(catalogSource)}</div>
             <h2>Aura Daily Mix</h2>
-            <p>Живой поток из открытого каталога + быстрый запуск звёзд мейнстрима.</p>
-            <button class="btn-neon" onclick="playTrack(0)">Запустить плейлист дня</button>
+            <p>Жидкое матовое стекло, неон-аура и встроенный 5-полосный эквалайзер с пресетами.</p>
+            <div class="btn-row">
+              <button class="btn-neon" onclick="playTrack(0)">▶ Слушать</button>
+              <button class="btn-ghost" onclick="setTab('eq')">🎛 Эквалайзер</button>
+            </div>
           </section>
 
-          <div class="section-title">
-            <span>★ Звёзды и лейблы</span>
-            <span class="section-note">внешний плеер</span>
-          </div>
+          <div class="section-head"><h3>★ Звёзды и лейблы</h3><span>${state.provider.toUpperCase()}</span></div>
           <div class="track-list">${filteredStars.map(starRowHTML).join("")}</div>
 
-          <div class="section-title">
-            <span>♫ Стриминг в Aura</span>
-            <span class="section-note">${list.length} треков</span>
-          </div>
+          <div class="section-head"><h3>♫ Стриминг в Aura</h3><span>${list.length} треков</span></div>
           <div class="track-list">${list.map(trackRowHTML).join("")}</div>
         `;
       } else if (state.tab === "search") {
         const q = state.query.trim().toLowerCase();
         const starMatches = filteredStars.filter(s =>
-          !q || s.title.toLowerCase().includes(q) || s.artist.toLowerCase().includes(q) || s.aura.toLowerCase().includes(q)
+          !q || s.title.toLowerCase().includes(q) || s.artist.toLowerCase().includes(q) || s.aura.includes(q)
         );
         const trackMatches = filteredTracks.filter(t =>
-          !q || t.title.toLowerCase().includes(q) || t.artist.toLowerCase().includes(q) || t.aura.toLowerCase().includes(q)
+          !q || t.title.toLowerCase().includes(q) || t.artist.toLowerCase().includes(q) || t.aura.includes(q)
         );
-
         view.innerHTML = `
-          <div class="glass search-box">
+          <div class="glass search-bar">
             <span>🔍</span>
             <input id="searchInput" value="${escapeHtml(state.query)}" placeholder="Lady Gaga, трек, артист или аура..." />
           </div>
-          ${isSearching ? `<p class="sub" style="margin:0 0 10px;">Поиск в каталоге Audius...</p>` : ""}
-
-          ${starMatches.length ? `
-            <div class="section-title"><span>★ Звёзды</span></div>
-            <div class="track-list">${starMatches.map(starRowHTML).join("")}</div>
-          ` : ""}
-
-          <div class="section-title"><span>♫ Каталог</span></div>
+          ${isSearching ? `<p class="sub" style="margin:0 0 10px;">Поиск в каталоге...</p>` : ""}
+          ${starMatches.length ? `<div class="section-head"><h3>★ Звёзды</h3></div><div class="track-list">${starMatches.map(starRowHTML).join("")}</div>` : ""}
+          <div class="section-head"><h3>♫ Каталог</h3></div>
           <div class="track-list">${trackMatches.map(trackRowHTML).join("") || `<p class="sub">Ничего не найдено</p>`}</div>
         `;
-
         const input = document.getElementById("searchInput");
         input.addEventListener("input", e => {
           state.query = e.target.value;
           safeRender();
-          const nextInput = document.getElementById("searchInput");
-          if (nextInput) {
-            nextInput.focus();
-            nextInput.setSelectionRange(nextInput.value.length, nextInput.value.length);
+          const next = document.getElementById("searchInput");
+          if (next) {
+            next.focus();
+            next.setSelectionRange(next.value.length, next.value.length);
           }
-
           clearTimeout(searchTimer);
           const term = state.query.trim();
           if (!term) return;
-
           searchTimer = setTimeout(async () => {
             isSearching = true;
             safeRender();
@@ -711,100 +1059,202 @@
             }
           }, 400);
         });
+      } else if (state.tab === "eq") {
+        view.innerHTML = `
+          <section class="glass eq-panel">
+            <div class="eyebrow">🎛 Sound Engine · 5-Band EQ</div>
+            <h2 style="margin:0 0 6px;font-size:22px;">Эквалайзер Aura</h2>
+            <p class="sub" style="margin:0 0 14px;">Настройте частотный профиль под наушники и стиль музыки.</p>
+
+            <div class="viz" id="eqViz">${Array.from({ length: 18 }).map(() => `<span></span>`).join("")}</div>
+
+            <div class="eq-presets">
+              ${Object.entries(EQ_PRESETS).map(([key, p]) => `
+                <button class="chip ${state.eqPreset === key ? "active" : ""}" onclick="applyPreset('${key}')">${p.name}</button>
+              `).join("")}
+            </div>
+
+            <div class="eq-grid">
+              ${EQ_BANDS.map((b, i) => `
+                <div class="eq-band">
+                  <div class="eq-val" id="eqVal${i}">${state.eqGains[i] > 0 ? "+" : ""}${state.eqGains[i]}dB</div>
+                  <div class="eq-slider-wrap">
+                    <input class="eq-slider" type="range" min="-12" max="12" step="1" value="${state.eqGains[i]}" oninput="setBand(${i}, this.value)" />
+                  </div>
+                  <div class="eq-freq">${b.label}</div>
+                </div>
+              `).join("")}
+            </div>
+          </section>
+        `;
       } else if (state.tab === "favorites") {
-        const allItems = [...STAR_PICKS, ...TRACKS];
         const seen = new Set();
-        const favs = allItems.filter(item => {
-          const key = String(item.id);
-          if (!state.favorites.has(key) || seen.has(key)) return false;
-          seen.add(key);
+        const favs = [...STAR_PICKS, ...TRACKS].filter(item => {
+          const k = String(item.id);
+          if (!state.favorites.has(k) || seen.has(k)) return false;
+          seen.add(k);
           return true;
         });
-
         view.innerHTML = `
-          <h2 style="margin:0 0 12px;font-size:18px;">Избранное (${favs.length})</h2>
-          <div class="track-list">${
-            favs.map(item => item.isStar ? starRowHTML(item) : trackRowHTML(item)).join("")
-            || `<p class="sub">Пока пусто — нажмите ♥ на любом треке или звезде.</p>`
-          }</div>
+          <div class="section-head" style="margin-top:0;"><h3>♥ Избранное</h3><span>${favs.length} треков</span></div>
+          <div class="track-list">${favs.map(item => item.isStar ? starRowHTML(item) : trackRowHTML(item)).join("") || `<p class="sub">Пока пусто — нажмите ♥ на треке.</p>`}</div>
         `;
-      } else if (state.tab === "wrapped") {
+      } else if (state.tab === "profile") {
+        const initial = (tgUser.first_name || "A").slice(0, 1).toUpperCase();
         view.innerHTML = `
-          <section class="glass hero">
-            <div class="hero-tag">✦ Итоги года · 2026</div>
-            <h2>Ваша Aura года</h2>
-            <p>Вы чаще всего возвращались к неоновому синтвейву и ночным сессиям стриминга.</p>
-            <button class="btn-neon" onclick="shareWrapped()">Поделиться в Telegram</button>
+          <section class="glass profile-hero">
+            <div class="profile-avatar">${escapeHtml(initial)}</div>
+            <div class="meta">
+              <div class="eyebrow" style="margin-bottom:4px;">Личный кабинет</div>
+              <h2 style="margin:0;font-size:22px;">${escapeHtml(tgUser.first_name || "Гость")}</h2>
+              <div class="artist">@${escapeHtml(tgUser.username || "aura_listener")} · ID: ${escapeHtml(tgUser.id)}</div>
+            </div>
           </section>
-          <div class="wrapped-grid">
-            <div class="glass stat-card"><div class="stat-val">18 420</div><div class="stat-lbl">Минут в эфире</div></div>
-            <div class="glass stat-card"><div class="stat-val">${state.favorites.size}</div><div class="stat-lbl">В избранном</div></div>
-            <div class="glass stat-card"><div class="stat-val">Cyber Dusk</div><div class="stat-lbl">Главная аура</div></div>
-            <div class="glass stat-card"><div class="stat-val">Lady Gaga</div><div class="stat-lbl">Звезда #1</div></div>
+
+          <div class="stats-grid">
+            <div class="glass stat-card"><div class="stat-num">${state.plays}</div><div class="stat-lbl">Запусков</div></div>
+            <div class="glass stat-card"><div class="stat-num">${state.favorites.size}</div><div class="stat-lbl">В избранном</div></div>
+            <div class="glass stat-card"><div class="stat-num">${escapeHtml(EQ_PRESETS[state.eqPreset]?.name || "Custom")}</div><div class="stat-lbl">Пресет EQ</div></div>
+            <div class="glass stat-card"><div class="stat-num">2026</div><div class="stat-lbl">Итоги года</div></div>
+          </div>
+
+          <div class="glass setting-row">
+            <div>
+              <div class="title">Плеер для звёзд</div>
+              <div class="artist">Куда открывать артистов лейблов</div>
+            </div>
+            <select onchange="setProvider(this.value)">
+              <option value="spotify" ${state.provider === "spotify" ? "selected" : ""}>Spotify</option>
+              <option value="apple" ${state.provider === "apple" ? "selected" : ""}>Apple Music</option>
+              <option value="ytm" ${state.provider === "ytm" ? "selected" : ""}>YouTube Music</option>
+            </select>
+          </div>
+
+          <div class="glass setting-row">
+            <div>
+              <div class="title">Качество потока</div>
+              <div class="artist">Настройка для мобильной сети</div>
+            </div>
+            <select onchange="setQuality(this.value)">
+              <option value="high" ${state.quality === "high" ? "selected" : ""}>High (Studio)</option>
+              <option value="std" ${state.quality === "std" ? "selected" : ""}>Standard</option>
+              <option value="save" ${state.quality === "save" ? "selected" : ""}>Data Saver</option>
+            </select>
+          </div>
+
+          <div class="glass setting-row">
+            <div>
+              <div class="title">Автопереключение</div>
+              <div class="artist">Следующий трек после окончания</div>
+            </div>
+            <div class="toggle ${state.autoplay ? "on" : ""}" onclick="toggleAutoplay()"></div>
+          </div>
+
+          <div class="btn-row" style="margin-top:14px;">
+            <button class="btn-neon" onclick="shareWrapped()">Поделиться Итогами года</button>
+            <button class="btn-ghost" onclick="resetProfile()">Сбросить кэш</button>
           </div>
         `;
       }
     }
 
-    function safeRender() {
-      try {
-        renderAuraStrip();
-        renderView();
-      } catch (err) {
-        document.getElementById("view").innerHTML =
-          `<div class="glass hero"><div class="hero-tag">Ошибка рендера</div><p>${escapeHtml(err?.message || "Unknown error")}</p></div>`;
-      }
+    function applyPreset(key) {
+      const p = EQ_PRESETS[key];
+      if (!p) return;
+      state.eqPreset = key;
+      state.eqGains = [...p.gains];
+      try { localStorage.setItem("aura_eq_preset", key); } catch {}
+      applyEqGains();
+      tg?.HapticFeedback?.selectionChanged?.();
+      safeRender();
+    }
+
+    function setBand(index, val) {
+      const num = Number(val);
+      state.eqGains[index] = num;
+      state.eqPreset = "custom";
+      try { localStorage.setItem("aura_eq_preset", "custom"); } catch {}
+      const el = document.getElementById(`eqVal${index}`);
+      if (el) el.textContent = `${num > 0 ? "+" : ""}${num}dB`;
+      applyEqGains();
+    }
+
+    function setProvider(val) {
+      state.provider = val;
+      try { localStorage.setItem("aura_provider", val); } catch {}
+      safeRender();
+    }
+
+    function setQuality(val) {
+      state.quality = val;
+      try { localStorage.setItem("aura_quality", val); } catch {}
+    }
+
+    function toggleAutoplay() {
+      state.autoplay = !state.autoplay;
+      try { localStorage.setItem("aura_autoplay", String(state.autoplay)); } catch {}
+      safeRender();
+    }
+
+    function resetProfile() {
+      localStorage.clear();
+      state.favorites = new Set(["1", "star-gaga"]);
+      state.plays = 0;
+      state.eqPreset = "neon";
+      state.eqGains = [6, 2, -1, 4, 6];
+      applyEqGains();
+      safeRender();
     }
 
     function shareWrapped() {
-      const msg = `Мои Итоги года в Aura: 18 420 мин стриминга, главная аура — Cyber Dusk, звезда #1 — Lady Gaga.`;
-      if (tg?.switchInlineQuery) {
-        tg.switchInlineQuery(msg, ["users", "groups"]);
-      } else if (navigator.clipboard?.writeText) {
+      const msg = `Мои Итоги года в Aura: ${state.plays} запусков, ${state.favorites.size} в избранном, пресет EQ — ${EQ_PRESETS[state.eqPreset]?.name || "Custom"}.`;
+      if (tg?.switchInlineQuery) tg.switchInlineQuery(msg, ["users", "groups"]);
+      else if (navigator.clipboard?.writeText) {
         navigator.clipboard.writeText(msg).catch(() => {});
-        alert("Карточка итогов скопирована:\n" + msg);
-      } else {
         alert(msg);
+      } else alert(msg);
+    }
+
+    function safeRender() {
+      try {
+        renderAuraRow();
+        renderView();
+      } catch (err) {
+        document.getElementById("view").innerHTML =
+          `<div class="glass hero"><div class="eyebrow">Debug</div><p>${escapeHtml(err?.message || "Render error")}</p></div>`;
       }
     }
 
-    const providerSelect = document.getElementById("providerSelect");
-    providerSelect.value = state.provider;
-    providerSelect.addEventListener("change", () => {
-      state.provider = providerSelect.value;
-      try { localStorage.setItem("aura_provider", state.provider); } catch {}
-      safeRender();
+    document.querySelectorAll("[data-tab]").forEach(btn => {
+      btn.addEventListener("click", () => setTab(btn.dataset.tab));
     });
-
-    document.querySelectorAll(".nav button").forEach(btn => {
-      btn.addEventListener("click", () => {
-        document.querySelectorAll(".nav button").forEach(b => b.classList.remove("active"));
-        btn.classList.add("active");
-        state.tab = btn.dataset.tab;
-        safeRender();
-      });
-    });
-
+    document.getElementById("avatarBtn").onclick = () => setTab("profile");
+    document.getElementById("eqShortcut").onclick = () => setTab("eq");
     document.getElementById("playBtn").onclick = togglePlay;
     document.getElementById("prevBtn").onclick = () => playTrack(state.currentIndex - 1);
     document.getElementById("nextBtn").onclick = () => playTrack(state.currentIndex + 1);
-
-    document.addEventListener("visibilitychange", () => {
-      if (document.hidden && state.isPlaying) {
-        audio.pause();
-        stopSynth();
-      }
+    audio.addEventListener("ended", () => {
+      if (state.autoplay) playTrack(state.currentIndex + 1);
     });
 
     setInterval(() => {
-      if (!state.isPlaying) return;
-      if (audio.duration && !Number.isNaN(audio.duration)) {
-        state.progress = (audio.currentTime / audio.duration) * 100;
-      } else {
-        state.progress = (state.progress + 1.2) % 100;
+      if (state.isPlaying) {
+        if (audio.duration && !Number.isNaN(audio.duration)) {
+          state.progress = (audio.currentTime / audio.duration) * 100;
+        } else {
+          state.progress = (state.progress + 1.2) % 100;
+        }
+        document.getElementById("progressBar").style.width = `${state.progress}%`;
       }
-      document.getElementById("progressBar").style.width = `${state.progress}%`;
-    }, 500);
+      const viz = document.getElementById("eqViz");
+      if (viz) {
+        [...viz.children].forEach((bar, i) => {
+          const boost = Math.max(0, (state.eqGains[Math.min(Math.floor(i / 4), 4)] || 0) + 12) / 24;
+          const h = state.isPlaying ? Math.round(18 + Math.random() * 78 * boost) : Math.round(14 + 26 * boost);
+          bar.style.height = `${Math.min(100, h)}%`;
+        });
+      }
+    }, 260);
 
     setAura("all");
     updatePlayer();
