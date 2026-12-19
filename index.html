@@ -29,7 +29,7 @@
       background: var(--bg);
       color: var(--text);
       overflow-x: hidden;
-      padding-bottom: 162px;
+      padding-bottom: 166px;
     }
 
     .ambient {
@@ -70,7 +70,7 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      margin-bottom: 16px;
+      margin-bottom: 14px;
       gap: 10px;
     }
     .brand {
@@ -107,6 +107,27 @@
       flex: 0 0 auto;
     }
 
+    .provider-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 12px;
+      border-radius: var(--radius-md);
+      margin-bottom: 12px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .provider-bar select {
+      background: rgba(11, 13, 26, 0.9);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 5px 8px;
+      font-size: 12px;
+      outline: 0;
+    }
+
     .aura-strip {
       display: flex;
       gap: 8px;
@@ -132,6 +153,21 @@
       background: linear-gradient(135deg, rgba(56,248,255,0.25), rgba(184,77,255,0.28));
       border-color: var(--accent);
       box-shadow: 0 0 18px rgba(56, 248, 255, 0.25);
+    }
+
+    .section-title {
+      margin: 18px 0 10px;
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .section-note {
+      font-size: 11px;
+      color: var(--muted);
+      font-weight: 500;
     }
 
     .hero {
@@ -195,6 +231,7 @@
     }
     .track:active { transform: scale(0.985); }
     .track.playing { border-color: var(--accent); box-shadow: 0 0 18px rgba(56, 248, 255, 0.18); }
+    .track.star { border-color: rgba(255, 78, 205, 0.32); }
     .cover {
       width: 48px; height: 48px;
       border-radius: 14px;
@@ -206,6 +243,15 @@
     .meta { flex: 1; min-width: 0; }
     .title { font-weight: 600; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .artist { font-size: 12px; color: var(--muted); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .badge-ext {
+      font-size: 11px;
+      padding: 5px 9px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 78, 205, 0.45);
+      color: #ff9be2;
+      background: rgba(255, 78, 205, 0.12);
+      flex: 0 0 auto;
+    }
     .icon-btn {
       background: transparent; border: 0; color: var(--text);
       font-size: 19px; cursor: pointer; padding: 6px;
@@ -286,6 +332,15 @@
       <div class="glass pill-status" id="auraBadge">● Все</div>
     </header>
 
+    <div class="glass provider-bar">
+      <span>Плеер для звёзд (лейблы):</span>
+      <select id="providerSelect">
+        <option value="spotify">Spotify</option>
+        <option value="apple">Apple Music</option>
+        <option value="ytm">YouTube Music</option>
+      </select>
+    </div>
+
     <div class="aura-strip" id="auraStrip"></div>
     <main id="view"></main>
   </div>
@@ -333,6 +388,14 @@
       { id: "velvet", label: "💜 Velvet Night", c1: "#c026d3", c2: "#7c3aed", c3: "#f43f5e" }
     ];
 
+    const STAR_PICKS = [
+      { id: "star-gaga", title: "Lady Gaga — Top Tracks", artist: "Lady Gaga", aura: "cyber", grad: "linear-gradient(135deg,#ff4ecd,#38f8ff)", isStar: true },
+      { id: "star-weeknd", title: "The Weeknd — Night Mix", artist: "The Weeknd", aura: "velvet", grad: "linear-gradient(135deg,#b84dff,#ff4ecd)", isStar: true },
+      { id: "star-billie", title: "Billie Eilish — Essentials", artist: "Billie Eilish", aura: "focus", grad: "linear-gradient(135deg,#22d3ee,#6366f1)", isStar: true },
+      { id: "star-taylor", title: "Taylor Swift — Pop Aura", artist: "Taylor Swift", aura: "cyber", grad: "linear-gradient(135deg,#f43f5e,#38f8ff)", isStar: true },
+      { id: "star-daft", title: "Daft Punk — Synth Legacy", artist: "Daft Punk", aura: "cyber", grad: "linear-gradient(135deg,#38f8ff,#a855f7)", isStar: true }
+    ];
+
     const FALLBACK_TRACKS = [
       { id: "1", title: "Glass Horizon", artist: "Kairo Pulse", aura: "cyber", freq: 220, grad: "linear-gradient(135deg,#38f8ff,#6366f1)", url: "" },
       { id: "2", title: "Neon Rain (Edit)", artist: "Mira & Void", aura: "velvet", freq: 196, grad: "linear-gradient(135deg,#ff4ecd,#7c3aed)", url: "" },
@@ -346,16 +409,17 @@
 
     function loadSavedFavorites() {
       try {
-        const raw = JSON.parse(localStorage.getItem("aura_favs") || '["1","4"]');
-        return new Set(Array.isArray(raw) ? raw.map(String) : ["1", "4"]);
+        const raw = JSON.parse(localStorage.getItem("aura_favs") || '["1","star-gaga"]');
+        return new Set(Array.isArray(raw) ? raw.map(String) : ["1", "star-gaga"]);
       } catch {
-        return new Set(["1", "4"]);
+        return new Set(["1", "star-gaga"]);
       }
     }
 
     let state = {
       tab: "home",
       aura: "all",
+      provider: localStorage.getItem("aura_provider") || "spotify",
       query: "",
       currentIndex: 0,
       isPlaying: false,
@@ -370,6 +434,18 @@
         .replace(/>/g, "&gt;")
         .replace(/"/g, "&quot;")
         .replace(/'/g, "&#39;");
+    }
+
+    function buildStarUrl(artist, title) {
+      const q = encodeURIComponent(`${artist} ${title}`.trim());
+      if (state.provider === "apple") return `https://music.apple.com/search?term=${q}`;
+      if (state.provider === "ytm") return `https://music.youtube.com/search?q=${q}`;
+      return `https://open.spotify.com/search/${q}`;
+    }
+
+    function openExternal(url) {
+      if (tg?.openLink) tg.openLink(url);
+      else window.open(url, "_blank", "noopener,noreferrer");
     }
 
     async function getAudiusHost() {
@@ -513,6 +589,22 @@
       `).join("");
     }
 
+    function starRowHTML(s) {
+      const isLiked = state.favorites.has(String(s.id));
+      const url = buildStarUrl(s.artist, s.title);
+      return `
+        <div class="glass track star" onclick="openExternal('${escapeHtml(url)}')">
+          <div class="cover" style="background:${s.grad}">★</div>
+          <div class="meta">
+            <div class="title">${escapeHtml(s.title)}</div>
+            <div class="artist">${escapeHtml(s.artist)} · #${escapeHtml(s.aura)}</div>
+          </div>
+          <span class="badge-ext">Открыть</span>
+          <button class="icon-btn ${isLiked ? "liked" : ""}" onclick="toggleFav('${escapeHtml(s.id)}', event)">♥</button>
+        </div>
+      `;
+    }
+
     function trackRowHTML(t) {
       const idx = TRACKS.findIndex(x => String(x.id) === String(t.id));
       const isPlaying = state.isPlaying && state.currentIndex === idx;
@@ -534,36 +626,58 @@
 
     function renderView() {
       const view = document.getElementById("view");
-      const filteredByAura = state.aura === "all"
+      const filteredTracks = state.aura === "all"
         ? TRACKS
         : TRACKS.filter(t => t.aura === state.aura);
+      const filteredStars = state.aura === "all"
+        ? STAR_PICKS
+        : STAR_PICKS.filter(s => s.aura === state.aura);
 
       if (state.tab === "home") {
-        const list = filteredByAura.length ? filteredByAura : TRACKS;
+        const list = filteredTracks.length ? filteredTracks : TRACKS;
         view.innerHTML = `
           <section class="glass hero">
             <div class="hero-tag">⚡ Плейлист дня · ${escapeHtml(catalogSource)}</div>
             <h2>Aura Daily Mix</h2>
-            <p>Свежий поток треков, подобранный под ваш текущий неон-профиль и историю стриминга.</p>
+            <p>Живой поток из открытого каталога + быстрый запуск звёзд мейнстрима.</p>
             <button class="btn-neon" onclick="playTrack(0)">Запустить плейлист дня</button>
           </section>
+
+          <div class="section-title">
+            <span>★ Звёзды и лейблы</span>
+            <span class="section-note">внешний плеер</span>
+          </div>
+          <div class="track-list">${filteredStars.map(starRowHTML).join("")}</div>
+
+          <div class="section-title">
+            <span>♫ Стриминг в Aura</span>
+            <span class="section-note">${list.length} треков</span>
+          </div>
           <div class="track-list">${list.map(trackRowHTML).join("")}</div>
         `;
       } else if (state.tab === "search") {
         const q = state.query.trim().toLowerCase();
-        const matches = filteredByAura.filter(t =>
-          !q ||
-          t.title.toLowerCase().includes(q) ||
-          t.artist.toLowerCase().includes(q) ||
-          t.aura.toLowerCase().includes(q)
+        const starMatches = filteredStars.filter(s =>
+          !q || s.title.toLowerCase().includes(q) || s.artist.toLowerCase().includes(q) || s.aura.toLowerCase().includes(q)
         );
+        const trackMatches = filteredTracks.filter(t =>
+          !q || t.title.toLowerCase().includes(q) || t.artist.toLowerCase().includes(q) || t.aura.toLowerCase().includes(q)
+        );
+
         view.innerHTML = `
           <div class="glass search-box">
             <span>🔍</span>
-            <input id="searchInput" value="${escapeHtml(state.query)}" placeholder="Трек, артист или аура..." />
+            <input id="searchInput" value="${escapeHtml(state.query)}" placeholder="Lady Gaga, трек, артист или аура..." />
           </div>
           ${isSearching ? `<p class="sub" style="margin:0 0 10px;">Поиск в каталоге Audius...</p>` : ""}
-          <div class="track-list">${matches.map(trackRowHTML).join("") || `<p class="sub">Ничего не найдено</p>`}</div>
+
+          ${starMatches.length ? `
+            <div class="section-title"><span>★ Звёзды</span></div>
+            <div class="track-list">${starMatches.map(starRowHTML).join("")}</div>
+          ` : ""}
+
+          <div class="section-title"><span>♫ Каталог</span></div>
+          <div class="track-list">${trackMatches.map(trackRowHTML).join("") || `<p class="sub">Ничего не найдено</p>`}</div>
         `;
 
         const input = document.getElementById("searchInput");
@@ -598,10 +712,21 @@
           }, 400);
         });
       } else if (state.tab === "favorites") {
-        const favs = TRACKS.filter(t => state.favorites.has(String(t.id)));
+        const allItems = [...STAR_PICKS, ...TRACKS];
+        const seen = new Set();
+        const favs = allItems.filter(item => {
+          const key = String(item.id);
+          if (!state.favorites.has(key) || seen.has(key)) return false;
+          seen.add(key);
+          return true;
+        });
+
         view.innerHTML = `
           <h2 style="margin:0 0 12px;font-size:18px;">Избранное (${favs.length})</h2>
-          <div class="track-list">${favs.map(trackRowHTML).join("") || `<p class="sub">Пока пусто — нажмите ♥ на любом треке.</p>`}</div>
+          <div class="track-list">${
+            favs.map(item => item.isStar ? starRowHTML(item) : trackRowHTML(item)).join("")
+            || `<p class="sub">Пока пусто — нажмите ♥ на любом треке или звезде.</p>`
+          }</div>
         `;
       } else if (state.tab === "wrapped") {
         view.innerHTML = `
@@ -613,9 +738,9 @@
           </section>
           <div class="wrapped-grid">
             <div class="glass stat-card"><div class="stat-val">18 420</div><div class="stat-lbl">Минут в эфире</div></div>
-            <div class="glass stat-card"><div class="stat-val">${state.favorites.size}</div><div class="stat-lbl">Треков в избранном</div></div>
+            <div class="glass stat-card"><div class="stat-val">${state.favorites.size}</div><div class="stat-lbl">В избранном</div></div>
             <div class="glass stat-card"><div class="stat-val">Cyber Dusk</div><div class="stat-lbl">Главная аура</div></div>
-            <div class="glass stat-card"><div class="stat-val">Kairo Pulse</div><div class="stat-lbl">Артист #1</div></div>
+            <div class="glass stat-card"><div class="stat-val">Lady Gaga</div><div class="stat-lbl">Звезда #1</div></div>
           </div>
         `;
       }
@@ -632,7 +757,7 @@
     }
 
     function shareWrapped() {
-      const msg = `Мои Итоги года в Aura: 18 420 мин стриминга, главная аура — Cyber Dusk, артист #1 — Kairo Pulse.`;
+      const msg = `Мои Итоги года в Aura: 18 420 мин стриминга, главная аура — Cyber Dusk, звезда #1 — Lady Gaga.`;
       if (tg?.switchInlineQuery) {
         tg.switchInlineQuery(msg, ["users", "groups"]);
       } else if (navigator.clipboard?.writeText) {
@@ -642,6 +767,14 @@
         alert(msg);
       }
     }
+
+    const providerSelect = document.getElementById("providerSelect");
+    providerSelect.value = state.provider;
+    providerSelect.addEventListener("change", () => {
+      state.provider = providerSelect.value;
+      try { localStorage.setItem("aura_provider", state.provider); } catch {}
+      safeRender();
+    });
 
     document.querySelectorAll(".nav button").forEach(btn => {
       btn.addEventListener("click", () => {
