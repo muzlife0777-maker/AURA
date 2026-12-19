@@ -1,644 +1,555 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>PHOTO STUDIO — Портфолио и Запись</title>
-  <!-- Подключение официального Telegram Web App SDK -->
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Aura — Music Mini App</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
-  <!-- Подключение Tailwind CSS -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script>
-    // Настройка цветовой палитры и шрифтов в духе Apple / темного минимализма
-    tailwind.config = {
-      theme: {
-        extend: {
-          colors: {
-            bgMain: '#0A0A0A',
-            bgCard: '#121212',
-            borderSubtle: '#242424',
-            accent: '#8B1E2B',
-            accentHover: '#B22234',
-          },
-          fontFamily: {
-            sans: ['-apple-system', 'BlinkMacSystemFont', '"SF Pro Display"', '"Inter"', 'sans-serif'],
-          }
-        }
-      }
-    }
-  </script>
   <style>
-    /* Базовые стили и плавная прокрутка */
-    * {
-      -webkit-tap-highlight-color: transparent;
-      box-sizing: border-box;
+    :root {
+      --bg: #070811;
+      --text: #f5f7ff;
+      --muted: rgba(245, 247, 255, 0.62);
+      --glass: rgba(255, 255, 255, 0.07);
+      --glass-strong: rgba(255, 255, 255, 0.13);
+      --border: rgba(255, 255, 255, 0.18);
+      --accent: #38f8ff;
+      --accent-2: #b84dff;
+      --accent-3: #ff4ecd;
+      --radius-lg: 26px;
+      --radius-md: 18px;
     }
-    html, body {
-      background-color: #0A0A0A;
-      color: #F5F5F7;
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    body {
       margin: 0;
-      padding: 0;
-      overflow-x: hidden;
+      min-height: 100dvh;
       font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      overflow-x: hidden;
+      padding-bottom: 158px;
     }
-    /* Скрываем стандартный скроллбар для фильтров */
-    .no-scrollbar::-webkit-scrollbar {
-      display: none;
+
+    /* Ambient neon blobs behind frosted glass */
+    .ambient {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
     }
-    .no-scrollbar {
-      -ms-overflow-style: none;
+    .blob {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(72px);
+      opacity: 0.55;
+      transition: background 0.6s ease, transform 0.8s ease;
+    }
+    .blob-1 { width: 300px; height: 300px; top: -80px; left: -60px; background: var(--accent-2); }
+    .blob-2 { width: 260px; height: 260px; top: 28%; right: -80px; background: var(--accent); }
+    .blob-3 { width: 280px; height: 280px; bottom: 10%; left: 15%; background: var(--accent-3); opacity: 0.35; }
+
+    .app {
+      position: relative;
+      z-index: 1;
+      max-width: 520px;
+      margin: 0 auto;
+      padding: 18px 16px 24px;
+    }
+
+    .glass {
+      background: var(--glass);
+      backdrop-filter: blur(26px) saturate(170%);
+      -webkit-backdrop-filter: blur(26px) saturate(170%);
+      border: 1px solid var(--border);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.22), 0 18px 40px rgba(0,0,0,0.35);
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .logo-ring {
+      width: 38px; height: 38px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2), var(--accent-3));
+      padding: 2px;
+      box-shadow: 0 0 22px rgba(56, 248, 255, 0.35);
+    }
+    .logo-ring > div {
+      width: 100%; height: 100%;
+      border-radius: 12px;
+      background: #0b0d1a;
+      display: grid; place-items: center;
+      font-weight: 800; font-size: 16px; letter-spacing: -0.03em;
+    }
+    h1 { margin: 0; font-size: 21px; letter-spacing: -0.02em; }
+    .sub { font-size: 12px; color: var(--muted); }
+
+    .pill-status {
+      padding: 7px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      color: var(--accent);
+      border-color: rgba(56, 248, 255, 0.35);
+    }
+
+    /* Aura selector */
+    .aura-strip {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      margin-bottom: 16px;
       scrollbar-width: none;
     }
-    /* Плавное появление вкладок */
-    .tab-content {
-      display: none;
-      animation: fadeIn 0.25s ease-out forwards;
-    }
-    .tab-content.active {
-      display: block;
-    }
-    @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(6px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-    /* Стилизация нативного выбора даты в темной теме */
-    input[type="date"]::-webkit-calendar-picker-indicator {
-      filter: invert(0.85);
+    .aura-strip::-webkit-scrollbar { display: none; }
+    .aura-chip {
+      flex: 0 0 auto;
+      padding: 9px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text);
       cursor: pointer;
+      border: 1px solid var(--border);
+      background: var(--glass);
+      transition: 0.25s ease;
+    }
+    .aura-chip.active {
+      background: linear-gradient(135deg, rgba(56,248,255,0.25), rgba(184,77,255,0.28));
+      border-color: var(--accent);
+      box-shadow: 0 0 18px rgba(56, 248, 255, 0.25);
+    }
+
+    /* Hero Daily Card */
+    .hero {
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      margin-bottom: 16px;
+      position: relative;
+      overflow: hidden;
+    }
+    .hero-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent);
+      margin-bottom: 8px;
+    }
+    .hero h2 { margin: 0 0 6px; font-size: 24px; letter-spacing: -0.02em; }
+    .hero p { margin: 0 0 16px; color: var(--muted); font-size: 14px; line-height: 1.4; }
+    .btn-neon {
+      border: 0;
+      border-radius: 16px;
+      padding: 12px 18px;
+      font-weight: 700;
+      font-size: 14px;
+      color: #060710;
+      background: linear-gradient(90deg, var(--accent), #8cfbff, var(--accent-3));
+      cursor: pointer;
+      box-shadow: 0 0 24px rgba(56, 248, 255, 0.35);
+    }
+
+    /* Search */
+    .search-box {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      margin-bottom: 14px;
+    }
+    .search-box input {
+      width: 100%;
+      background: transparent;
+      border: 0;
+      outline: 0;
+      color: var(--text);
+      font-size: 15px;
+    }
+    .search-box input::placeholder { color: var(--muted); }
+
+    /* Track list */
+    .track-list { display: flex; flex-direction: column; gap: 10px; }
+    .track {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 11px 12px;
+      border-radius: var(--radius-md);
+      cursor: pointer;
+      transition: transform 0.15s ease, border-color 0.2s ease;
+    }
+    .track:active { transform: scale(0.985); }
+    .track.playing { border-color: var(--accent); box-shadow: 0 0 18px rgba(56, 248, 255, 0.18); }
+    .cover {
+      width: 48px; height: 48px;
+      border-radius: 14px;
+      flex: 0 0 auto;
+      display: grid; place-items: center;
+      font-weight: 800; font-size: 15px;
+      color: #080914;
+    }
+    .meta { flex: 1; min-width: 0; }
+    .title { font-weight: 600; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .artist { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .icon-btn {
+      background: transparent; border: 0; color: var(--text);
+      font-size: 19px; cursor: pointer; padding: 6px;
+    }
+    .icon-btn.liked { color: var(--accent-3); text-shadow: 0 0 12px rgba(255, 78, 205, 0.7); }
+
+    /* Wrapped cards */
+    .wrapped-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .stat-card {
+      border-radius: var(--radius-md);
+      padding: 16px;
+    }
+    .stat-val {
+      font-size: 26px; font-weight: 800;
+      background: linear-gradient(90deg, var(--accent), var(--accent-3));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .stat-lbl { font-size: 12px; color: var(--muted); margin-top: 4px; }
+
+    /* Floating player dock */
+    .player-dock {
+      position: fixed;
+      left: 12px; right: 12px; bottom: 76px;
+      max-width: 496px; margin: 0 auto;
+      border-radius: 22px;
+      padding: 10px 14px;
+      z-index: 20;
+    }
+    .player-row { display: flex; align-items: center; gap: 12px; }
+    .progress {
+      height: 3px; border-radius: 999px;
+      background: rgba(255,255,255,0.14);
+      margin-top: 9px; overflow: hidden;
+    }
+    .progress > div {
+      height: 100%; width: 0%;
+      background: linear-gradient(90deg, var(--accent), var(--accent-3));
+      transition: width 0.25s linear;
+    }
+
+    /* Bottom nav */
+    .nav {
+      position: fixed;
+      left: 12px; right: 12px; bottom: 12px;
+      max-width: 496px; margin: 0 auto;
+      display: grid; grid-template-columns: repeat(4, 1fr);
+      padding: 6px;
+      border-radius: 22px;
+      z-index: 20;
+    }
+    .nav button {
+      background: transparent; border: 0; color: var(--muted);
+      padding: 8px 4px; border-radius: 16px;
+      font-size: 11px; font-weight: 600; cursor: pointer;
+    }
+    .nav button.active {
+      color: var(--text);
+      background: var(--glass-strong);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.25);
     }
   </style>
 </head>
-<body class="bg-bgMain text-[#F5F5F7] min-h-screen flex justify-center">
+<body>
+  <div class="ambient">
+    <div class="blob blob-1" id="blob1"></div>
+    <div class="blob blob-2" id="blob2"></div>
+    <div class="blob blob-3" id="blob3"></div>
+  </div>
 
-  <!-- Основной мобильный контейнер (до 480px по центру на десктопе) -->
-  <div class="w-full max-w-[480px] min-h-screen bg-bgMain relative pb-24 border-x border-borderSubtle/40">
-
-    <!-- ШАПКА ПРИЛОЖЕНИЯ (HEADER) -->
-    <!-- Здесь можно изменить название бренда и подзаголовок -->
-    <header class="sticky top-0 z-30 bg-bgMain/85 backdrop-blur-xl border-b border-borderSubtle px-4 py-3.5 flex items-center justify-between">
-      <div>
-        <h1 class="text-base font-semibold tracking-[0.18em] text-white leading-tight">
-          PHOTO STUDIO
-        </h1>
-        <p class="text-[11px] text-neutral-400 tracking-wide mt-0.5">
-          Портфолио • Съемки • Запись
-        </p>
+  <div class="app">
+    <header>
+      <div class="brand">
+        <div class="logo-ring"><div>A</div></div>
+        <div>
+          <h1>Aura</h1>
+          <div class="sub" id="userGreeting">Neon Sound &amp; Mood Stream</div>
+        </div>
       </div>
-      <button
-        onclick="switchTab('booking')"
-        class="px-3.5 py-1.5 rounded-full bg-accent hover:bg-accentHover active:scale-95 transition text-xs font-medium text-white shadow-sm"
-      >
-        Записаться
-      </button>
+      <div class="glass pill-status" id="auraBadge">● Cyber Dusk</div>
     </header>
 
-    <!-- ОСНОВНОЙ КОНТЕНТ -->
-    <main class="px-4 pt-5">
-
-      <!-- ============================================
-           ВКЛАДКА 1: ПОРТФОЛИО
-           ============================================ -->
-      <section id="tab-portfolio" class="tab-content active">
-        <div class="flex items-end justify-between mb-3.5">
-          <h2 class="text-xl font-semibold tracking-tight text-white">Портфолио</h2>
-          <span class="text-xs text-neutral-500">Избранные работы</span>
-        </div>
-
-        <!-- Фильтры категорий -->
-        <div class="flex gap-2 overflow-x-auto no-scrollbar pb-3 mb-2">
-          <button data-filter="all" class="filter-btn shrink-0 px-3.5 py-1.5 rounded-full text-xs font-medium bg-accent text-white border border-accent transition">
-            Все
-          </button>
-          <button data-filter="portraits" class="filter-btn shrink-0 px-3.5 py-1.5 rounded-full text-xs font-medium bg-bgCard text-neutral-300 border border-borderSubtle hover:border-neutral-600 transition">
-            Портреты
-          </button>
-          <button data-filter="details" class="filter-btn shrink-0 px-3.5 py-1.5 rounded-full text-xs font-medium bg-bgCard text-neutral-300 border border-borderSubtle hover:border-neutral-600 transition">
-            Детали
-          </button>
-          <button data-filter="sunsets" class="filter-btn shrink-0 px-3.5 py-1.5 rounded-full text-xs font-medium bg-bgCard text-neutral-300 border border-borderSubtle hover:border-neutral-600 transition">
-            Закаты
-          </button>
-        </div>
-
-        <!-- Сетка фотографий (2 колонки) — наполняется из JS массива PORTFOLIO_ITEMS -->
-        <div id="portfolio-grid" class="grid grid-cols-2 gap-3"></div>
-      </section>
-
-      <!-- ============================================
-           ВКЛАДКА 2: ВИДЫ СЪЕМОК
-           ============================================ -->
-      <section id="tab-services" class="tab-content">
-        <div class="mb-4">
-          <h2 class="text-xl font-semibold tracking-tight text-white">Виды съемок</h2>
-          <p class="text-xs text-neutral-400 mt-1">Выберите формат, чтобы перейти к бронированию даты</p>
-        </div>
-
-        <!-- Список карточек услуг — наполняется из JS массива SERVICES_LIST -->
-        <div id="services-list" class="flex flex-col gap-3.5"></div>
-      </section>
-
-      <!-- ============================================
-           ВКЛАДКА 3: РИЛСЫ
-           ============================================ -->
-      <section id="tab-reels" class="tab-content">
-        <div class="mb-4">
-          <h2 class="text-xl font-semibold tracking-tight text-white">Рилсы</h2>
-          <p class="text-xs text-neutral-400 mt-1">Короткие видео и бэкстейдж со съемок (открываются во внешней ссылке)</p>
-        </div>
-
-        <!-- Сетка вертикальных карточек 9:16 — наполняется из JS массива REELS_LIST -->
-        <div id="reels-grid" class="grid grid-cols-2 gap-3"></div>
-      </section>
-
-      <!-- ============================================
-           ВКЛАДКА 4: ЗАПИСЬ НА СЪЕМКУ
-           ============================================ -->
-      <section id="tab-booking" class="tab-content">
-        <div class="mb-4">
-          <h2 class="text-xl font-semibold tracking-tight text-white">Запись на съемку</h2>
-          <p class="text-xs text-neutral-400 mt-1">Оставьте заявку — я свяжусь с вами для подтверждения даты и деталей</p>
-        </div>
-
-        <!-- Форма заявки -->
-        <form id="booking-form" class="bg-bgCard border border-borderSubtle rounded-2xl p-4 flex flex-col gap-4">
-          <!-- Имя -->
-          <div>
-            <label for="client-name" class="block text-xs font-medium text-neutral-300 mb-1.5">Ваше имя *</label>
-            <input
-              type="text"
-              id="client-name"
-              required
-              placeholder="Например, Анна"
-              class="w-full px-3.5 py-2.5 rounded-xl bg-bgMain border border-borderSubtle text-sm text-white placeholder-neutral-600 focus:outline-none focus:border-accent transition"
-            >
-          </div>
-
-          <!-- Вид съемки -->
-          <div>
-            <label for="shoot-type" class="block text-xs font-medium text-neutral-300 mb-1.5">Вид съемки *</label>
-            <select
-              id="shoot-type"
-              required
-              class="w-full px-3.5 py-2.5 rounded-xl bg-bgMain border border-borderSubtle text-sm text-white focus:outline-none focus:border-accent transition appearance-none"
-            >
-              <option value="Индивидуальная">Индивидуальная</option>
-              <option value="Editorial / Портрет">Editorial / Портрет</option>
-              <option value="Контент / Reels">Контент / Reels</option>
-              <option value="Репортаж">Репортаж</option>
-            </select>
-          </div>
-
-          <!-- Желаемая дата -->
-          <div>
-            <label for="shoot-date" class="block text-xs font-medium text-neutral-300 mb-1.5">Желаемая дата *</label>
-            <input
-              type="date"
-              id="shoot-date"
-              required
-              class="w-full px-3.5 py-2.5 rounded-xl bg-bgMain border border-borderSubtle text-sm text-white focus:outline-none focus:border-accent transition"
-            >
-          </div>
-
-          <!-- Контакт -->
-          <div>
-            <label for="client-contact" class="block text-xs font-medium text-neutral-300 mb-1.5">Контакт / @username *</label>
-            <input
-              type="text"
-              id="client-contact"
-              required
-              placeholder="@username или номер телефона"
-              class="w-full px-3.5 py-2.5 rounded-xl bg-bgMain border border-borderSubtle text-sm text-white placeholder-neutral-600 focus:outline-none focus:border-accent transition"
-            >
-          </div>
-
-          <!-- Пожелания / референсы -->
-          <div>
-            <label for="client-notes" class="block text-xs font-medium text-neutral-300 mb-1.5">Пожелания или ссылка на референсы</label>
-            <textarea
-              id="client-notes"
-              rows="3"
-              placeholder="Опишите идею, локацию или добавьте ссылку на Pinterest..."
-              class="w-full px-3.5 py-2.5 rounded-xl bg-bgMain border border-borderSubtle text-sm text-white placeholder-neutral-600 focus:outline-none focus:border-accent transition resize-none"
-            ></textarea>
-          </div>
-
-          <!-- Кнопка отправки -->
-          <button
-            type="submit"
-            class="w-full py-3 rounded-xl bg-accent hover:bg-accentHover active:scale-[0.98] transition text-sm font-medium text-white mt-1"
-          >
-            Отправить заявку
-          </button>
-        </form>
-
-        <!-- Блок подтверждения (для браузера или успешной отправки) -->
-        <div id="booking-result" class="hidden mt-4 bg-bgCard border border-accent/60 rounded-2xl p-4">
-          <div class="flex items-center gap-2 mb-2">
-            <span class="w-2 h-2 rounded-full bg-accentHover"></span>
-            <h3 class="text-sm font-semibold text-white">Заявка сформирована</h3>
-          </div>
-          <p id="booking-result-note" class="text-xs text-neutral-400 mb-3"></p>
-          <pre id="booking-json-preview" class="text-[11px] bg-bgMain border border-borderSubtle rounded-xl p-3 text-neutral-300 overflow-x-auto leading-relaxed"></pre>
-        </div>
-      </section>
-
-    </main>
-
-    <!-- НИЖНЯЯ ФИКСИРОВАННАЯ ПАНЕЛЬ НАВИГАЦИИ -->
-    <nav class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[480px] z-30 bg-bgMain/90 backdrop-blur-xl border-t border-borderSubtle px-2 pt-2 pb-[calc(0.5rem+env(safe-area-inset-bottom))]">
-      <div class="grid grid-cols-4 gap-1">
-        <!-- Портфолио -->
-        <button onclick="switchTab('portfolio')" data-nav="portfolio" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-accentHover transition">
-          <svg class="w-5 h-5 mb-1" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
-            <rect x="3" y="3" width="7" height="7" rx="1.5"/>
-            <rect x="14" y="3" width="7" height="7" rx="1.5"/>
-            <rect x="3" y="14" width="7" height="7" rx="1.5"/>
-            <rect x="14" y="14" width="7" height="7" rx="1.5"/>
-          </svg>
-          <span class="text-[10px] font-medium">Портфолио</span>
-        </button>
-
-        <!-- Съемки -->
-        <button onclick="switchTab('services')" data-nav="services" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-neutral-400 hover:text-neutral-200 transition">
-          <svg class="w-5 h-5 mb-1" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M3 8a2 2 0 012-2h2l1.5-2h7L17 6h2a2 2 0 012 2v10a2 2 0 01-2 2H5a2 2 0 01-2-2V8z"/>
-            <circle cx="12" cy="13" r="3.5"/>
-          </svg>
-          <span class="text-[10px] font-medium">Съемки</span>
-        </button>
-
-        <!-- Рилсы -->
-        <button onclick="switchTab('reels')" data-nav="reels" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-neutral-400 hover:text-neutral-200 transition">
-          <svg class="w-5 h-5 mb-1" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
-            <rect x="4" y="3" width="16" height="18" rx="3"/>
-            <path stroke-linecap="round" stroke-linejoin="round" d="M10 9l5 3-5 3V9z"/>
-          </svg>
-          <span class="text-[10px] font-medium">Рилсы</span>
-        </button>
-
-        <!-- Запись -->
-        <button onclick="switchTab('booking')" data-nav="booking" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-neutral-400 hover:text-neutral-200 transition">
-          <svg class="w-5 h-5 mb-1" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
-            <rect x="3" y="4" width="18" height="17" rx="2.5"/>
-            <path stroke-linecap="round" d="M8 2v4M16 2v4M3 9h18"/>
-          </svg>
-          <span class="text-[10px] font-medium">Запись</span>
-        </button>
-      </div>
-    </nav>
-
+    <div class="aura-strip" id="auraStrip"></div>
+    <main id="view"></main>
   </div>
 
-  <!-- ЛАЙТБОКС ДЛЯ ПРОСМОТРА ФОТО ПОРТФОЛИО -->
-  <div id="lightbox" class="fixed inset-0 z-50 hidden bg-black/95 backdrop-blur-md flex items-center justify-center p-4" onclick="closeLightbox(event)">
-    <button
-      onclick="closeLightbox(null, true)"
-      class="absolute top-4 right-4 w-10 h-10 rounded-full bg-bgCard border border-borderSubtle flex items-center justify-center text-white text-xl hover:border-accent transition"
-      aria-label="Закрыть"
-    >
-      &times;
-    </button>
-    <div class="max-w-[440px] w-full flex flex-col items-center" onclick="event.stopPropagation()">
-      <img id="lightbox-img" src="" alt="" class="w-full max-h-[75vh] object-contain rounded-2xl border border-borderSubtle">
-      <div class="mt-3 text-center">
-        <p id="lightbox-title" class="text-sm font-medium text-white"></p>
-        <p id="lightbox-cat" class="text-xs text-neutral-400 mt-0.5"></p>
+  <div class="glass player-dock">
+    <div class="player-row">
+      <div class="cover" id="playerCover" style="background:linear-gradient(135deg,#38f8ff,#b84dff)">♪</div>
+      <div class="meta">
+        <div class="title" id="playerTitle">Выберите трек</div>
+        <div class="artist" id="playerArtist">Онлайн-стриминг Aura</div>
       </div>
+      <button class="icon-btn" id="prevBtn" aria-label="Prev">⏮</button>
+      <button class="icon-btn" id="playBtn" aria-label="Play">▶</button>
+      <button class="icon-btn" id="nextBtn" aria-label="Next">⏭</button>
     </div>
+    <div class="progress"><div id="progressBar"></div></div>
   </div>
 
-  <!-- ============================================
-       ДАННЫЕ И ЛОГИКА ПРИЛОЖЕНИЯ
-       Здесь легко менять ваши фото, цены и ссылки на рилсы
-       ============================================ -->
+  <nav class="glass nav">
+    <button class="active" data-tab="home">Плейлист</button>
+    <button data-tab="search">Поиск</button>
+    <button data-tab="favorites">Избранное</button>
+    <button data-tab="wrapped">Итоги года</button>
+  </nav>
+
+  <audio id="audio" crossorigin="anonymous"></audio>
+
   <script>
-    // 1. Инициализация Telegram Web App SDK (если открыто внутри Telegram)
-    const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+    const tg = window.Telegram?.WebApp;
     if (tg) {
       tg.ready();
-      tg.expand(); // Разворачиваем на максимальную высоту
-      if (tg.setHeaderColor) tg.setHeaderColor('#0A0A0A');
-      if (tg.setBackgroundColor) tg.setBackgroundColor('#0A0A0A');
-      // Подставляем имя пользователя из Telegram, если оно есть
-      const tgUser = tg.initDataUnsafe?.user;
-      if (tgUser) {
-        const nameInput = document.getElementById('client-name');
-        const contactInput = document.getElementById('client-contact');
-        if (nameInput && tgUser.first_name) nameInput.value = tgUser.first_name;
-        if (contactInput && tgUser.username) contactInput.value = '@' + tgUser.username;
+      tg.expand();
+      const u = tg.initDataUnsafe?.user;
+      if (u?.first_name) {
+        document.getElementById("userGreeting").textContent = `Привет, ${u.first_name} · Aura Stream`;
       }
     }
 
-    // 2. МАССИВ ФОТОГРАФИЙ ПОРТФОЛИО
-    // Замените src на ссылки ваших фото (например, ./photos/1.webp или https://...)
-    const PORTFOLIO_ITEMS = [
-      {
-        id: 1,
-        category: 'portraits',
-        categoryLabel: 'Портреты',
-        title: 'Студийный портрет в ч/б',
-        src: 'https://placehold.co/600x800/181818/EAEAEA?text=PORTRAIT+01'
-      },
-      {
-        id: 2,
-        category: 'details',
-        categoryLabel: 'Детали',
-        title: 'Текстура и свет',
-        src: 'https://placehold.co/600x800/1A1415/E5C7CA?text=DETAILS+01'
-      },
-      {
-        id: 3,
-        category: 'sunsets',
-        categoryLabel: 'Закаты',
-        title: 'Золотой час на крыше',
-        src: 'https://placehold.co/600x800/241315/F2D5D8?text=SUNSET+01'
-      },
-      {
-        id: 4,
-        category: 'portraits',
-        categoryLabel: 'Портреты',
-        title: 'Editorial серия',
-        src: 'https://placehold.co/600x800/141414/D4D4D4?text=PORTRAIT+02'
-      },
-      {
-        id: 5,
-        category: 'details',
-        categoryLabel: 'Детали',
-        title: 'Минимализм и тени',
-        src: 'https://placehold.co/600x800/1C1C1C/CFCFCF?text=DETAILS+02'
-      },
-      {
-        id: 6,
-        category: 'sunsets',
-        categoryLabel: 'Закаты',
-        title: 'Силуэт на закате',
-        src: 'https://placehold.co/600x800/2B1216/F0C8CC?text=SUNSET+02'
-      }
+    const AURAS = [
+      { id: "all", label: "✨ Все", c1: "#b84dff", c2: "#38f8ff", c3: "#ff4ecd" },
+      { id: "cyber", label: "⚡ Cyber Dusk", c1: "#38f8ff", c2: "#6366f1", c3: "#ff4ecd" },
+      { id: "focus", label: "🧊 Glass Focus", c1: "#22d3ee", c2: "#818cf8", c3: "#38f8ff" },
+      { id: "velvet", label: "💜 Velvet Night", c1: "#c026d3", c2: "#7c3aed", c3: "#f43f5e" }
     ];
 
-    // 3. МАССИВ ВИДОВ СЪЕМОК И ЦЕН
-    // Измените цены, длительность, количество кадров и описание под себя
-    const SERVICES_LIST = [
-      {
-        title: 'Индивидуальная',
-        price: 'от 120 €',
-        duration: '1,5 часа',
-        photos: '30–40 фото в обработке',
-        delivery: '5–7 дней',
-        desc: 'Прогулка или студия. Помощь с подбором образов, локации и позированием.'
-      },
-      {
-        title: 'Editorial / Портрет',
-        price: 'от 160 €',
-        duration: '2 часа',
-        photos: '25 кадров + журнальная ретушь',
-        delivery: '7 дней',
-        desc: 'Концептуальная съемка с акцентом на свет, композицию и эстетику.'
-      },
-      {
-        title: 'Контент / Reels',
-        price: 'от 180 €',
-        duration: '2 часа',
-        photos: '40+ фото и 3 коротких ролика',
-        delivery: '5 дней',
-        desc: 'Готовый визуал для личного бренда, экспертов и соцсетей на месяц.'
-      },
-      {
-        title: 'Репортаж',
-        price: 'от 100 € / час',
-        duration: 'от 2 часов',
-        photos: 'от 80 фото в цветокоррекции',
-        delivery: '3–5 дней',
-        desc: 'Съемка мероприятий, камерных встреч, презентаций и бэкстейджа.'
-      }
+    const TRACKS = [
+      { id: 1, title: "Glass Horizon", artist: "Kairo Pulse", aura: "cyber", freq: 220, grad: "linear-gradient(135deg,#38f8ff,#6366f1)", url: "" },
+      { id: 2, title: "Neon Rain (Edit)", artist: "Mira & Void", aura: "velvet", freq: 196, grad: "linear-gradient(135deg,#ff4ecd,#7c3aed)", url: "" },
+      { id: 3, title: "Subzero Refraction", artist: "Nordic Synth", aura: "focus", freq: 261.6, grad: "linear-gradient(135deg,#22d3ee,#38f8ff)", url: "" },
+      { id: 4, title: "Afterglow 2026", artist: "Velvet Echo", aura: "cyber", freq: 293.6, grad: "linear-gradient(135deg,#a855f7,#ff4ecd)", url: "" },
+      { id: 5, title: "Lucid Drift", artist: "Sora Tape", aura: "focus", freq: 329.6, grad: "linear-gradient(135deg,#38f8ff,#10b981)", url: "" }
     ];
 
-    // 4. МАССИВ РИЛСОВ (без тяжелого встроенного видео — переход по ссылке)
-    // Замените cover на обложки 9:16 и url на ссылки в Instagram / YouTube Shorts / Telegram
-    const REELS_LIST = [
-      {
-        title: 'Бэкстейдж: портрет в студии',
-        platform: 'Instagram Reels',
-        cover: 'https://placehold.co/450x800/181112/F0D5D8?text=REEL+01',
-        url: 'https://instagram.com/'
-      },
-      {
-        title: 'Закатная серия за 30 секунд',
-        platform: 'YouTube Shorts',
-        cover: 'https://placehold.co/450x800/161616/EAEAEA?text=REEL+02',
-        url: 'https://youtube.com/'
-      },
-      {
-        title: 'Как мы ставили свет',
-        platform: 'Telegram-канал',
-        cover: 'https://placehold.co/450x800/211214/EBC9CD?text=REEL+03',
-        url: 'https://t.me/'
-      },
-      {
-        title: 'Один образ — три настроения',
-        platform: 'Instagram Reels',
-        cover: 'https://placehold.co/450x800/141414/D8D8D8?text=REEL+04',
-        url: 'https://instagram.com/'
-      }
-    ];
+    let state = {
+      tab: "home",
+      aura: "all",
+      query: "",
+      currentIndex: 0,
+      isPlaying: false,
+      progress: 0,
+      favorites: new Set(JSON.parse(localStorage.getItem("aura_favs") || "[1,4]"))
+    };
 
-    // --- Рендер портфолио ---
-    function renderPortfolio(filter = 'all') {
-      const grid = document.getElementById('portfolio-grid');
-      const items = filter === 'all'
-        ? PORTFOLIO_ITEMS
-        : PORTFOLIO_ITEMS.filter(item => item.category === filter);
-
-      grid.innerHTML = items.map(item => `
-        <button
-          type="button"
-          onclick="openLightbox(${item.id})"
-          class="group relative aspect-[3/4] rounded-2xl overflow-hidden bg-bgCard border border-borderSubtle text-left focus:outline-none"
-        >
-          <img
-            src="${item.src}"
-            alt="${item.title}"
-            loading="lazy"
-            class="w-full h-full object-cover transition duration-300 group-hover:scale-105"
-          >
-          <div class="absolute inset-x-0 bottom-0 p-2.5 bg-gradient-to-t from-black/85 via-black/40 to-transparent">
-            <p class="text-[11px] font-medium text-white truncate">${item.title}</p>
-            <p class="text-[10px] text-neutral-300">${item.categoryLabel}</p>
-          </div>
-        </button>
-      `).join('');
+    // Web Audio fallback so streaming works offline/in demo without external MP3s
+    let audioCtx, osc, gain;
+    function startSynth(freq) {
+      stopSynth();
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return;
+      audioCtx = audioCtx || new Ctx();
+      osc = audioCtx.createOscillator();
+      gain = audioCtx.createGain();
+      osc.type = "sine";
+      osc.frequency.value = freq;
+      gain.gain.value = 0.03;
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start();
+    }
+    function stopSynth() {
+      if (osc) { try { osc.stop(); osc.disconnect(); } catch {} osc = null; }
     }
 
-    // Обработчики фильтров портфолио
-    document.querySelectorAll('.filter-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        const filter = btn.getAttribute('data-filter');
-        document.querySelectorAll('.filter-btn').forEach(b => {
-          b.classList.remove('bg-accent', 'text-white', 'border-accent');
-          b.classList.add('bg-bgCard', 'text-neutral-300', 'border-borderSubtle');
-        });
-        btn.classList.add('bg-accent', 'text-white', 'border-accent');
-        btn.classList.remove('bg-bgCard', 'text-neutral-300', 'border-borderSubtle');
-        renderPortfolio(filter);
-      });
-    });
+    const audio = document.getElementById("audio");
 
-    // --- Лайтбокс ---
-    function openLightbox(id) {
-      const item = PORTFOLIO_ITEMS.find(p => p.id === id);
-      if (!item) return;
-      document.getElementById('lightbox-img').src = item.src;
-      document.getElementById('lightbox-title').textContent = item.title;
-      document.getElementById('lightbox-cat').textContent = item.categoryLabel;
-      document.getElementById('lightbox').classList.remove('hidden');
-      document.body.style.overflow = 'hidden';
+    function setAura(id) {
+      state.aura = id;
+      const a = AURAS.find(x => x.id === id) || AURAS[0];
+      document.getElementById("blob1").style.background = a.c1;
+      document.getElementById("blob2").style.background = a.c2;
+      document.getElementById("blob3").style.background = a.c3;
+      document.getElementById("auraBadge").textContent = `● ${a.label.replace(/^.\s*/, "")}`;
+      renderAuraStrip();
+      renderView();
     }
 
-    function closeLightbox(event, force = false) {
-      if (force || (event && event.target.id === 'lightbox')) {
-        document.getElementById('lightbox').classList.add('hidden');
-        document.body.style.overflow = '';
-      }
+    function toggleFav(id, e) {
+      e?.stopPropagation();
+      if (state.favorites.has(id)) state.favorites.delete(id);
+      else state.favorites.add(id);
+      localStorage.setItem("aura_favs", JSON.stringify([...state.favorites]));
+      tg?.HapticFeedback?.impactOccurred("light");
+      renderView();
     }
 
-    // --- Рендер видов съемок ---
-    function renderServices() {
-      const container = document.getElementById('services-list');
-      container.innerHTML = SERVICES_LIST.map(service => `
-        <div class="bg-bgCard border border-borderSubtle rounded-2xl p-4 flex flex-col gap-3">
-          <div class="flex items-start justify-between gap-2">
-            <div>
-              <h3 class="text-base font-semibold text-white">${service.title}</h3>
-              <p class="text-xs text-neutral-400 mt-1 leading-relaxed">${service.desc}</p>
-            </div>
-            <span class="shrink-0 text-sm font-semibold text-accentHover bg-accent/15 border border-accent/30 px-2.5 py-1 rounded-full">
-              ${service.price}
-            </span>
-          </div>
+    function playTrack(index) {
+      state.currentIndex = (index + TRACKS.length) % TRACKS.length;
+      const t = TRACKS[state.currentIndex];
+      state.isPlaying = true;
+      state.progress = 0;
 
-          <div class="grid grid-cols-3 gap-2 pt-2 border-t border-borderSubtle text-[11px]">
-            <div>
-              <span class="block text-neutral-500">Длительность</span>
-              <span class="text-neutral-200 font-medium">${service.duration}</span>
-            </div>
-            <div>
-              <span class="block text-neutral-500">Результат</span>
-              <span class="text-neutral-200 font-medium">${service.photos}</span>
-            </div>
-            <div>
-              <span class="block text-neutral-500">Срок отдачи</span>
-              <span class="text-neutral-200 font-medium">${service.delivery}</span>
-            </div>
-          </div>
-
-          <button
-            type="button"
-            onclick="selectService('${service.title}')"
-            class="w-full py-2.5 rounded-xl bg-white text-black hover:bg-neutral-200 active:scale-[0.98] transition text-xs font-semibold mt-1"
-          >
-            Выбрать
-          </button>
-        </div>
-      `).join('');
-    }
-
-    // Переход к записи с автоматическим выбором формата съемки
-    function selectService(serviceTitle) {
-      const select = document.getElementById('shoot-type');
-      if (select) select.value = serviceTitle;
-      switchTab('booking');
-      if (tg?.HapticFeedback) tg.HapticFeedback.impactOccurred('light');
-    }
-
-    // --- Рендер рилсов ---
-    function renderReels() {
-      const grid = document.getElementById('reels-grid');
-      grid.innerHTML = REELS_LIST.map(reel => `
-        <a
-          href="${reel.url}"
-          target="_blank"
-          rel="noopener noreferrer"
-          class="group relative aspect-[9/16] rounded-2xl overflow-hidden bg-bgCard border border-borderSubtle block"
-        >
-          <img
-            src="${reel.cover}"
-            alt="${reel.title}"
-            loading="lazy"
-            class="w-full h-full object-cover transition duration-300 group-hover:scale-105"
-          >
-          <!-- Иконка Play по центру -->
-          <div class="absolute inset-0 flex items-center justify-center bg-black/25 group-hover:bg-black/15 transition">
-            <div class="w-12 h-12 rounded-full bg-black/60 backdrop-blur-md border border-white/25 flex items-center justify-center group-hover:bg-accent group-hover:border-accent transition">
-              <svg class="w-5 h-5 text-white ml-0.5" fill="currentColor" viewBox="0 0 24 24">
-                <path d="M8 5v14l11-7z"/>
-              </svg>
-            </div>
-          </div>
-          <!-- Подпись снизу -->
-          <div class="absolute inset-x-0 bottom-0 p-3 bg-gradient-to-t from-black/90 via-black/45 to-transparent">
-            <span class="inline-block text-[9px] uppercase tracking-wider text-neutral-300 bg-black/50 px-2 py-0.5 rounded-full border border-white/10 mb-1">
-              ${reel.platform}
-            </span>
-            <p class="text-xs font-medium text-white leading-snug">${reel.title}</p>
-          </div>
-        </a>
-      `).join('');
-    }
-
-    // --- Переключение вкладок ---
-    function switchTab(tabName) {
-      document.querySelectorAll('.tab-content').forEach(section => {
-        section.classList.remove('active');
-      });
-      const target = document.getElementById('tab-' + tabName);
-      if (target) target.classList.add('active');
-
-      document.querySelectorAll('.nav-btn').forEach(btn => {
-        const isCurrent = btn.getAttribute('data-nav') === tabName;
-        btn.classList.toggle('text-accentHover', isCurrent);
-        btn.classList.toggle('text-neutral-400', !isCurrent);
-      });
-
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
-
-    // --- Отправка формы заявки ---
-    document.getElementById('booking-form').addEventListener('submit', function(e) {
-      e.preventDefault();
-
-      const payload = {
-        action: 'booking_request',
-        name: document.getElementById('client-name').value.trim(),
-        shoot_type: document.getElementById('shoot-type').value,
-        date: document.getElementById('shoot-date').value,
-        contact: document.getElementById('client-contact').value.trim(),
-        notes: document.getElementById('client-notes').value.trim()
-      };
-
-      const resultBox = document.getElementById('booking-result');
-      const resultNote = document.getElementById('booking-result-note');
-      const jsonPreview = document.getElementById('booking-json-preview');
-
-      // Если приложение открыто внутри Telegram — отправляем данные боту
-      if (tg && typeof tg.sendData === 'function' && tg.initData) {
-        tg.sendData(JSON.stringify(payload));
-        resultNote.textContent = 'Заявка отправлена вашему боту в Telegram.';
+      if (t.url) {
+        stopSynth();
+        audio.src = t.url;
+        audio.play().catch(() => {});
       } else {
-        // Если открыто в обычном браузере — показываем превью JSON
-        resultNote.textContent = 'Приложение открыто вне Telegram (превью данных, которые будут отправлены боту):';
+        audio.pause();
+        startSynth(t.freq);
       }
+      tg?.HapticFeedback?.selectionChanged();
+      updatePlayer();
+      renderView();
+    }
 
-      jsonPreview.textContent = JSON.stringify(payload, null, 2);
-      resultBox.classList.remove('hidden');
-      resultBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    function togglePlay() {
+      const t = TRACKS[state.currentIndex];
+      if (state.isPlaying) {
+        state.isPlaying = false;
+        audio.pause();
+        stopSynth();
+      } else {
+        state.isPlaying = true;
+        if (t.url) audio.play().catch(() => {});
+        else startSynth(t.freq);
+      }
+      updatePlayer();
+    }
+
+    function updatePlayer() {
+      const t = TRACKS[state.currentIndex];
+      document.getElementById("playerTitle").textContent = t.title;
+      document.getElementById("playerArtist").textContent = `${t.artist} · ${state.isPlaying ? "Стриминг" : "Пауза"}`;
+      document.getElementById("playerCover").style.background = t.grad;
+      document.getElementById("playBtn").textContent = state.isPlaying ? "⏸" : "▶";
+    }
+
+    function renderAuraStrip() {
+      const el = document.getElementById("auraStrip");
+      el.innerHTML = AURAS.map(a => `
+        <button class="aura-chip ${state.aura === a.id ? "active" : ""}" onclick="setAura('${a.id}')">${a.label}</button>
+      `).join("");
+    }
+
+    function trackRowHTML(t) {
+      const idx = TRACKS.findIndex(x => x.id === t.id);
+      const isPlaying = state.isPlaying && state.currentIndex === idx;
+      const isLiked = state.favorites.has(t.id);
+      return `
+        <div class="glass track ${isPlaying ? "playing" : ""}" onclick="playTrack(${idx})">
+          <div class="cover" style="background:${t.grad}">${isPlaying ? "♫" : "▶"}</div>
+          <div class="meta">
+            <div class="title">${t.title}</div>
+            <div class="artist">${t.artist} · #${t.aura}</div>
+          </div>
+          <button class="icon-btn ${isLiked ? "liked" : ""}" onclick="toggleFav(${t.id}, event)">♥</button>
+        </div>
+      `;
+    }
+
+    function renderView() {
+      const view = document.getElementById("view");
+      const filteredByAura = state.aura === "all" ? TRACKS : TRACKS.filter(t => t.aura === state.aura);
+
+      if (state.tab === "home") {
+        view.innerHTML = `
+          <section class="glass hero">
+            <div class="hero-tag">⚡ Плейлист дня</div>
+            <h2>Aura Daily Mix</h2>
+            <p>Свежий поток треков, подобранный под ваш текущий неон-профиль и историю стриминга.</p>
+            <button class="btn-neon" onclick="playTrack(0)">Запустить плейлист дня</button>
+          </section>
+          <div class="track-list">${filteredByAura.map(trackRowHTML).join("")}</div>
+        `;
+      } else if (state.tab === "search") {
+        const q = state.query.trim().toLowerCase();
+        const matches = filteredByAura.filter(t =>
+          !q || t.title.toLowerCase().includes(q) || t.artist.toLowerCase().includes(q) || t.aura.includes(q)
+        );
+        view.innerHTML = `
+          <div class="glass search-box">
+            <span>🔍</span>
+            <input id="searchInput" value="${state.query}" placeholder="Трек, артист или аура..." />
+          </div>
+          <div class="track-list">${matches.map(trackRowHTML).join("") || `<p class="sub">Ничего не найдено</p>`}</div>
+        `;
+        const input = document.getElementById("searchInput");
+        input.addEventListener("input", e => {
+          state.query = e.target.value;
+          renderView();
+          const nextInput = document.getElementById("searchInput");
+          nextInput.focus();
+          nextInput.setSelectionRange(nextInput.value.length, nextInput.value.length);
+        });
+      } else if (state.tab === "favorites") {
+        const favs = TRACKS.filter(t => state.favorites.has(t.id));
+        view.innerHTML = `
+          <h2 style="margin:0 0 12px;font-size:18px;">Избранное (${favs.length})</h2>
+          <div class="track-list">${favs.map(trackRowHTML).join("") || `<p class="sub">Пока пусто — нажмите ♥ на любом треке.</p>`}</div>
+        `;
+      } else if (state.tab === "wrapped") {
+        view.innerHTML = `
+          <section class="glass hero">
+            <div class="hero-tag">✦ Итоги года · 2026</div>
+            <h2>Ваша Aura года</h2>
+            <p>Вы чаще всего возвращались к неоновому синтвейву и ночным сессиям стриминга.</p>
+            <button class="btn-neon" onclick="shareWrapped()">Поделиться в Telegram</button>
+          </section>
+          <div class="wrapped-grid">
+            <div class="glass stat-card"><div class="stat-val">18 420</div><div class="stat-lbl">Минут в эфире</div></div>
+            <div class="glass stat-card"><div class="stat-val">${state.favorites.size}</div><div class="stat-lbl">Треков в избранном</div></div>
+            <div class="glass stat-card"><div class="stat-val">Cyber Dusk</div><div class="stat-lbl">Главная аура</div></div>
+            <div class="glass stat-card"><div class="stat-val">Kairo Pulse</div><div class="stat-lbl">Артист #1</div></div>
+          </div>
+        `;
+      }
+    }
+
+    function shareWrapped() {
+      const msg = `Мои Итоги года в Aura: 18 420 мин стриминга, главная аура — Cyber Dusk, артист #1 — Kairo Pulse.`;
+      if (tg?.switchInlineQuery) {
+        tg.switchInlineQuery(msg, ["users", "groups"]);
+      } else {
+        navigator.clipboard?.writeText(msg);
+        alert("Карточка итогов скопирована:\n" + msg);
+      }
+    }
+
+    document.querySelectorAll(".nav button").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".nav button").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        state.tab = btn.dataset.tab;
+        renderView();
+      });
     });
 
-    // Первичный запуск рендера при загрузке страницы
-    window.addEventListener('DOMContentLoaded', () => {
-      renderPortfolio('all');
-      renderServices();
-      renderReels();
-    });
+    document.getElementById("playBtn").onclick = togglePlay;
+    document.getElementById("prevBtn").onclick = () => playTrack(state.currentIndex - 1);
+    document.getElementById("nextBtn").onclick = () => playTrack(state.currentIndex + 1);
+
+    setInterval(() => {
+      if (!state.isPlaying) return;
+      state.progress = (state.progress + 1.2) % 100;
+      document.getElementById("progressBar").style.width = `${state.progress}%`;
+    }, 500);
+
+    setAura("all");
+    updatePlayer();
   </script>
 </body>
 </html>
